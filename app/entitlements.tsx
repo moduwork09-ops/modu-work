@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { AppText, Card, PrimaryButton, Screen } from '../src/components';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText, Card, PrimaryButton, Screen, ThemedTextInput as TextInput } from '../src/components';
 import { spacing, radius, useAppTheme } from '../src/constants';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { entitlementPeriod, entitlementTitle, isEntitlementActive, redeemResultMessage, type UserEntitlement } from '../src/features/entitlements/entitlementModel';

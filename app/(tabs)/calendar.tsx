@@ -1,12 +1,15 @@
+import { ShiftBadgeOutline } from '../../src/features/shifts/ShiftBadgeOutline';
+import { getContrastingTextColor } from '../../src/features/colors/readableColor';
+import { getCalendarPalette, getShiftBadgeOutlineColor, getShiftLabelColor } from '../../src/constants/calendarPalette';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as Crypto from 'expo-crypto';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Alert, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SettingsGroup, SettingsIcon, SettingsRow } from '../../src/features/settings/SettingsGroup';
-import { AppText, Card, Screen } from '../../src/components';
+import { AppText, Card, Screen, ThemedTextInput } from '../../src/components';
 import { useFocusedInputScroll } from '../../src/components/useFocusedInputScroll';
 import { brandColors, calendarShiftColors, radius, spacing, useAppTheme } from '../../src/constants';
 import { calculateDailyGaps, formatGapDuration, type GapCalculationResult } from '../../src/features/gaps/gapCalculator';
@@ -26,7 +29,7 @@ import { useCalendarDisplaySettings } from '../../src/features/calendar/useCalen
 import { createCalendarMonthGrid, getCalendarWeekdays, getCalendarEventCategory, formatMonthlyCalendarEventTitle, selectMonthlyCalendarItems } from '../../src/features/calendar/calendarDisplayPresentation';
 import { getCalendarDateKind, getKoreanHoliday } from '../../src/features/calendar/koreanHolidays';
 import { addCalendarDays, createTwoWeekAgendaItems, createTwoWeekDates } from '../../src/features/calendar/twoWeekCalendar';
-import { CALENDAR_SELECTION_BACKGROUND, getCalendarCellVisualState } from '../../src/features/calendar/calendarCellVisualState';
+import { getCalendarCellVisualState } from '../../src/features/calendar/calendarCellVisualState';
 import { TimePickerSheet } from '../../src/features/events/EventPickerSheets';
 import { DEFAULT_PERSONAL_EVENT_COLOR } from '../../src/features/events/personalEventPresentation';
 import { StickerPicker } from '../../src/features/stickers/StickerPicker';
@@ -54,9 +57,6 @@ type CalendarDay = {
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
 const filterOptions: CalendarFilter[] = ['전체', '근무', '일정'];
 const memoColors = ['#F8C8D8', '#FFF1A8', '#D7EDB5', '#BFE7F5', '#DDD0F3', '#EADCC8', '#F7B267', '#B9E5D8', '#F59E8B', '#BCC9D6'];
-const weekdayDateColor = '#5F6873';
-const holidayDateColor = '#E53935';
-const saturdayDateColor = '#1976D2';
 
 function toLocalIsoDate(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -105,6 +105,8 @@ function getGapResultForDate(date: string, schedule: GapSchedule): GapCalculatio
 export default function CalendarScreen() {
   const { notificationDate, notificationOpenId, notificationOpenDetail, dailyAction, dailyMemoId } = useLocalSearchParams<{ notificationDate?: string; notificationOpenId?: string; notificationOpenDetail?: string; dailyAction?: 'choose' | 'memo' | 'editMemo'; dailyMemoId?: string }>();
   const theme = useAppTheme();
+  const palette = getCalendarPalette(theme);
+  const gapText = theme.isDark ? palette.gap : theme.accent;
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const router = useRouter();
@@ -494,7 +496,7 @@ export default function CalendarScreen() {
         </View>
 
         <View accessibilityRole="tablist" style={[styles.viewSwitcher, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          {([['month', '월'], ['twoWeek', '2주']] as const).map(([value, label]) => <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected: calendarView === value }} onPress={() => { if (value === 'twoWeek' && calendarView !== 'twoWeek') setTwoWeekAnchorDate(selectedDate); setCalendarView(value); }} style={[styles.viewSwitchButton, calendarView === value && { backgroundColor: theme.primary }]}><AppText variant="button" style={{ color: calendarView === value ? brandColors.white : theme.textSecondary }}>{label}</AppText></Pressable>)}
+          {([['month', '월'], ['twoWeek', '2주']] as const).map(([value, label]) => <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected: calendarView === value }} onPress={() => { if (value === 'twoWeek' && calendarView !== 'twoWeek') setTwoWeekAnchorDate(selectedDate); setCalendarView(value); }} style={[styles.viewSwitchButton, calendarView === value && { backgroundColor: theme.primary }]}><AppText variant="button" style={{ color: calendarView === value ? theme.onPrimary : theme.textSecondary }}>{label}</AppText></Pressable>)}
         </View>
 
         {calendarView === 'month' ? <View style={[styles.monthNavigation, { borderColor: theme.border, backgroundColor: theme.surface }]}>
@@ -519,13 +521,13 @@ export default function CalendarScreen() {
             {twoWeekDates.map(({ date, day, weekday }, index) => {
               const shift = getShiftForDate(date, schedule);
               const dateKind = getCalendarDateKind(date);
-              const dateColor = dateKind === 'holiday' || dateKind === 'sunday' ? holidayDateColor : dateKind === 'saturday' ? saturdayDateColor : weekdayDateColor;
+              const dateColor = dateKind === 'holiday' || dateKind === 'sunday' ? theme.sunday : dateKind === 'saturday' ? theme.saturday : palette.weekday;
               const isSelected = date === selectedDate;
               const dateLabel = index === 0 || day === 1 ? `${Number(date.slice(5, 7))}/${day}` : String(day);
-              return <Pressable key={date} accessibilityRole="button" accessibilityLabel={`${formatCalendarDate(date)}, ${shift.name}`} accessibilityState={{ selected: isSelected }} onPress={() => { setSelectedDate(date); scrollToAgendaDate(date); }} style={[styles.twoWeekSummaryCell, { borderColor: isSelected ? theme.primary : 'transparent' }, isSelected && { backgroundColor: CALENDAR_SELECTION_BACKGROUND }]}>
+              return <Pressable key={date} accessibilityRole="button" accessibilityLabel={`${formatCalendarDate(date)}, ${shift.name}`} accessibilityState={{ selected: isSelected }} onPress={() => { setSelectedDate(date); scrollToAgendaDate(date); }} style={[styles.twoWeekSummaryCell, { borderColor: isSelected ? theme.primary : 'transparent' }, isSelected && { backgroundColor: palette.selected }]}>
                 <AppText style={[styles.twoWeekSummaryDate, { color: dateColor }]}>{dateLabel}</AppText>
                 <AppText variant="caption" style={{ color: dateColor }}>{weekdays[weekday]}</AppText>
-                <View style={[styles.twoWeekSummaryShift, { backgroundColor: shift.color }]}><AppText numberOfLines={1} style={[styles.twoWeekSummaryShiftText, { color: shift.textColor }]}>{shift.abbreviation}</AppText></View>
+                <View style={[styles.twoWeekSummaryShift, { backgroundColor: shift.color }]}><ShiftBadgeOutline theme={theme} color={shift.color} /><AppText numberOfLines={1} style={[styles.twoWeekSummaryShiftText, { color: getShiftLabelColor(theme, shift) }]}>{shift.abbreviation}</AppText></View>
               </Pressable>;
             })}
           </View>
@@ -542,7 +544,7 @@ export default function CalendarScreen() {
                 onPress={() => setSelectedFilter(filter)}
                 style={[styles.filterButton, { borderColor: theme.border }, isSelected && { backgroundColor: theme.primary, borderColor: theme.primary }]}
               >
-                <AppText variant="caption" style={{ color: isSelected ? brandColors.white : theme.textSecondary, fontWeight: '700' }}>
+                <AppText variant="caption" style={{ color: isSelected ? theme.onPrimary : theme.textSecondary, fontWeight: '700' }}>
                   {filter}
                 </AppText>
               </Pressable>
@@ -556,7 +558,7 @@ export default function CalendarScreen() {
               <AppText
                 key={`weekday-${index}-${weekday}`}
                 variant="caption"
-                style={[styles.weekday, { color: weekday === '일' ? theme.accent : theme.textSecondary }]}
+                style={[styles.weekday, { color: weekday === '일' ? (theme.isDark ? theme.sunday : theme.accent) : weekday === '토' && theme.isDark ? theme.saturday : theme.textSecondary }]}
               >
                 {weekday}
               </AppText>
@@ -609,10 +611,10 @@ export default function CalendarScreen() {
               const holiday = calendarSettings.showHolidayNames ? getKoreanHoliday(day.date) : undefined;
               const dateKind = getCalendarDateKind(day.date);
               const dateColor = dateKind === 'holiday' || dateKind === 'sunday'
-                ? holidayDateColor
+                ? theme.sunday
                 : dateKind === 'saturday'
-                  ? saturdayDateColor
-                  : weekdayDateColor;
+                  ? theme.saturday
+                  : palette.weekday;
 
               return (
                 <Pressable
@@ -624,22 +626,22 @@ export default function CalendarScreen() {
                     styles.calendarCell,
                     { height: calendarRowHeight },
                     cellVisualState === 'today' && { borderColor: theme.accent, borderWidth: 1.5 },
-                    cellVisualState === 'selected' && { backgroundColor: CALENDAR_SELECTION_BACKGROUND, borderColor: theme.primary, borderWidth: 2 },
+                    cellVisualState === 'selected' && { backgroundColor: palette.selected, borderColor: theme.primary, borderWidth: 2 },
                   ]}
                 >
                   <View style={[styles.dateHeader, holiday && styles.holidayDateHeader, holiday && stickerAsset && { paddingRight: 14 }]}>
                     <AppText variant="caption" style={[styles.dayNumber, holiday && styles.holidayDayNumber, { color: dateColor }]}>{day.day}</AppText>
-                    {holiday ? <AppText numberOfLines={1} ellipsizeMode="tail" style={[styles.holidayName, { color: holidayDateColor }]}>{holiday.name}</AppText> : null}
+                    {holiday ? <AppText numberOfLines={1} ellipsizeMode="tail" style={[styles.holidayName, { color: theme.sunday }]}>{holiday.name}</AppText> : null}
                   </View>
                   {stickerAsset ? <Image source={stickerAsset.image} resizeMode="contain" style={styles.monthSticker} accessibilityLabel={`${stickerAsset.name} 스티커${representativeSticker?.additionalCount ? ` 외 ${representativeSticker.additionalCount}개` : ''}`} /> : null}
-                  <View style={[styles.shiftChip, { backgroundColor: shift.color }]}>
-                    <AppText style={[styles.shiftLabel, { color: shift.textColor }]}>{shift.abbreviation}</AppText>
+                  <View style={[styles.shiftChip, { backgroundColor: shift.color }]}><ShiftBadgeOutline theme={theme} color={shift.color} />
+                    <AppText style={[styles.shiftLabel, { color: getShiftLabelColor(theme, shift) }]}>{shift.abbreviation}</AppText>
                   </View>
                   <View style={styles.memoSlot}>
                     {calendarPreviewItems.map((item, itemIndex) => {
                       const isMemo = item.id.startsWith('memo-');
                       return <View key={item.id} style={[styles.monthScheduleRow, isMemo && styles.monthMemoRow]}>
-                        <View style={[styles.monthScheduleDot, isMemo && styles.monthMemoDot, { backgroundColor: item.color }]} />
+                        <View style={[styles.monthScheduleDot, isMemo && styles.monthMemoDot, { backgroundColor: item.color }, theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.textSecondary }]} />
                         <AppText numberOfLines={1} ellipsizeMode="tail" style={[styles.memoPreview, isMemo && styles.monthMemoPreview, { color: theme.textSecondary }]}>{item.text}</AppText>
                         {itemIndex === calendarPreviewItems.length - 1 && remainingPreviewCount > 0 ? <AppText style={[styles.morePreview, { color: theme.primary }]}>{`+${remainingPreviewCount}`}</AppText> : null}
                       </View>;
@@ -654,7 +656,7 @@ export default function CalendarScreen() {
             const shift = getShiftForDate(date, schedule);
             const holiday = calendarSettings.showHolidayNames ? getKoreanHoliday(date) : undefined;
             const dateKind = getCalendarDateKind(date);
-            const dateColor = dateKind === 'holiday' || dateKind === 'sunday' ? holidayDateColor : dateKind === 'saturday' ? saturdayDateColor : weekdayDateColor;
+            const dateColor = dateKind === 'holiday' || dateKind === 'sunday' ? theme.sunday : dateKind === 'saturday' ? theme.saturday : palette.weekday;
             const items = createTwoWeekAgendaItems({
               memos: schedule.dateMemos[date] ?? [],
               personalEvents: schedule.personalEvents.filter((event) => event.date === date),
@@ -667,8 +669,8 @@ export default function CalendarScreen() {
             const overtimeMinutes = calendarSettings.showOvertime ? getOvertimeDateTotalMinutes(schedule.overtimeEntries, date) : 0;
             const hasDetails = items.length > 0 || overtimeMinutes > 0;
             return <Pressable key={date} onLayout={(event) => { syncAgendaLayoutPeriod(); agendaDayTopRef.current[date] = event.nativeEvent.layout.y; if (pendingAgendaDateRef.current === date) flushPendingAgendaScroll(); }} accessibilityRole="button" accessibilityLabel={`${formatCalendarDate(date)}${holiday ? `, ${holiday.name}` : ''}, ${shift.name}`} onPress={() => openDateDetailsForDay({ date, day, shift })} style={[styles.agendaDay, !hasDetails && styles.agendaDayCompact, { backgroundColor: theme.surface, borderColor: date === selectedDate ? theme.primary : theme.border }]}>
-              <View style={styles.agendaHeader}><View style={styles.agendaDateGroup}><AppText style={[styles.agendaDate, { color: dateColor }]}>{Number(date.slice(5, 7))}월 {day}일 ({weekdays[weekday]})</AppText>{holiday ? <AppText variant="caption" style={{ color: holidayDateColor, flexShrink: 1 }}>{holiday.name}</AppText> : null}</View><View style={[styles.agendaShift, { backgroundColor: shift.color }]}><AppText variant="caption" style={{ color: shift.textColor, fontWeight: '800' }}>{shift.abbreviation}</AppText></View></View>
-              {hasDetails ? <View style={styles.agendaItems}>{items.map((item) => <View key={item.id} style={styles.agendaItem}><MaterialCommunityIcons name={item.kind === 'shared' ? 'account-multiple-outline' : item.kind === 'memo' ? 'note-text-outline' : item.time ? 'clock-outline' : 'calendar-blank-outline'} size={16} color={item.color} style={styles.agendaItemIcon} /><View style={styles.agendaItemCopy}>{item.time ? <AppText variant="caption" style={{ color: theme.textSecondary }}>{item.time}</AppText> : null}<AppText style={[styles.agendaItemTitle, { color: theme.text }]}>{item.title}</AppText></View></View>)}{overtimeMinutes > 0 ? <View style={styles.agendaItem}><View style={[styles.agendaDot, { backgroundColor: '#F7B267' }]} /><AppText style={{ color: theme.text }}>{formatOvertimeCalendarBadge(overtimeMinutes)}</AppText></View> : null}</View> : null}
+              <View style={styles.agendaHeader}><View style={styles.agendaDateGroup}><AppText style={[styles.agendaDate, { color: dateColor }]}>{Number(date.slice(5, 7))}월 {day}일 ({weekdays[weekday]})</AppText>{holiday ? <AppText variant="caption" style={{ color: theme.sunday, flexShrink: 1 }}>{holiday.name}</AppText> : null}</View><View style={[styles.agendaShift, { backgroundColor: shift.color }]}><ShiftBadgeOutline theme={theme} color={shift.color} /><AppText variant="caption" style={{ color: getShiftLabelColor(theme, shift), fontWeight: '800' }}>{shift.abbreviation}</AppText></View></View>
+              {hasDetails ? <View style={styles.agendaItems}>{items.map((item) => <View key={item.id} style={styles.agendaItem}><MaterialCommunityIcons name={item.kind === 'shared' ? 'account-multiple-outline' : item.kind === 'memo' ? 'note-text-outline' : item.time ? 'clock-outline' : 'calendar-blank-outline'} size={16} color={theme.isDark ? getContrastingTextColor(theme.surface, item.color) : item.color} style={styles.agendaItemIcon} /><View style={styles.agendaItemCopy}>{item.time ? <AppText variant="caption" style={{ color: theme.textSecondary }}>{item.time}</AppText> : null}<AppText style={[styles.agendaItemTitle, { color: theme.text }]}>{item.title}</AppText></View></View>)}{overtimeMinutes > 0 ? <View style={styles.agendaItem}><View style={[styles.agendaDot, { backgroundColor: '#F7B267' }]} /><AppText style={{ color: theme.text }}>{formatOvertimeCalendarBadge(overtimeMinutes)}</AppText></View> : null}</View> : null}
             </Pressable>;
           })}
         </View>}
@@ -679,7 +681,7 @@ export default function CalendarScreen() {
       <TeamScheduleSheet visible={isTeamScheduleVisible} selectedDate={selectedDay.date} configurationDate={todayDate} displayedMonth={displayedMonth} schedule={schedule} onClose={() => setIsTeamScheduleVisible(false)} onSaveTeamRotation={schedule.saveCurrentTeamRotation} />
 
       <Modal key={isScheduleTypeVisible ? 'schedule-choice' : isPersonalEditor ? 'personal-editor' : 'date-detail'} transparent={!isPersonalEditor} animationType="slide" visible={isMemoEditorVisible} onDismiss={finishModalNavigation} onRequestClose={() => isScheduleTypeVisible ? setIsScheduleTypeVisible(false) : editorMode !== 'list' ? setEditorMode('list') : setIsMemoEditorVisible(false)}>
-        <View style={isPersonalEditor ? styles.fullEditorOverlay : styles.modalOverlay}>
+        <View style={isPersonalEditor ? styles.fullEditorOverlay : [styles.modalOverlay, theme.isDark && { backgroundColor: theme.scrim }]}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={isPersonalEditor ? styles.fullEditorKeyboardAvoider : styles.modalKeyboardAvoider}>
           {isScheduleTypeVisible ? <Pressable accessibilityRole="button" accessibilityLabel="일정 추가 닫기" onPress={() => setIsScheduleTypeVisible(false)} style={styles.modalBackdrop} /> : null}
           {isScheduleTypeVisible ? <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.memoContent, { paddingBottom: spacing.lg + insets.bottom }]} style={[styles.memoModal, styles.scheduleChoiceModal, { backgroundColor: theme.background }]}>
@@ -698,9 +700,9 @@ export default function CalendarScreen() {
           </ScrollView> : <ScrollView key={isPersonalEditor ? 'personal-editor-scroll' : editorMode} ref={modalKeyboardScroll.scrollRef} onScroll={modalKeyboardScroll.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.memoContent, isPersonalEditor && { paddingTop: insets.top + spacing.sm }, { paddingBottom: spacing.lg + insets.bottom }]} style={[isPersonalEditor ? styles.fullEditorScroll : styles.memoModal, { backgroundColor: editorMode === 'edit' ? theme.background : theme.surface }]}>
             <View style={styles.sheetHeader}><Pressable accessibilityLabel="닫기" onPress={() => editorMode !== 'list' ? setEditorMode('list') : setIsMemoEditorVisible(false)} style={styles.sheetIcon}><MaterialCommunityIcons name={editorMode === 'list' ? 'chevron-left' : 'close'} size={24} color={theme.text} /></Pressable><AppText variant="heading">{editorMode === 'list' ? formatCalendarDate(selectedDay.date) : editorMode === 'overtime' ? '초과근무 등록' : getPersonalEventEditorTitle(editingMemoId)}</AppText><View style={styles.sheetIcon} /></View>
             {editorMode === 'list' ? <>
-            {selectedHoliday ? <AppText style={{ color: holidayDateColor, textAlign: 'center' }}>{selectedHoliday.name}</AppText> : null}
-            <View style={[styles.detailShiftCard, { borderColor: theme.border }]}><AppText variant="caption" tone="secondary">근무</AppText><View style={styles.shiftCardRow}><View style={[styles.detailShiftBadge, { backgroundColor: selectedDetailShift.color }]}><AppText style={{ color: selectedDetailShift.textColor, fontWeight: '700' }}>{selectedDetailShift.name}</AppText></View><AppText style={{ fontWeight: '700' }}>{formatShiftTime(selectedDetailShift)}</AppText></View>
-            <View style={styles.shiftOptions}>{dateShiftTypes.map((shiftType) => { const selected = selectedShiftTypeId === shiftType.id; return <Pressable key={shiftType.id} onPress={() => setSelectedShiftTypeId(shiftType.id)} style={[styles.shiftOption, { borderColor: theme.border }, selected && { backgroundColor: shiftType.color, borderColor: shiftType.color }]}><AppText style={{ color: selected ? shiftType.textColor : theme.text, fontWeight: '700' }}>{shiftType.abbreviation}</AppText></Pressable>; })}</View>
+            {selectedHoliday ? <AppText style={{ color: theme.sunday, textAlign: 'center' }}>{selectedHoliday.name}</AppText> : null}
+            <View style={[styles.detailShiftCard, { borderColor: theme.border }]}><AppText variant="caption" tone="secondary">근무</AppText><View style={styles.shiftCardRow}><View style={[styles.detailShiftBadge, { backgroundColor: selectedDetailShift.color }]}><ShiftBadgeOutline theme={theme} color={selectedDetailShift.color} /><AppText style={{ color: getShiftLabelColor(theme, selectedDetailShift), fontWeight: '700' }}>{selectedDetailShift.name}</AppText></View><AppText style={{ fontWeight: '700' }}>{formatShiftTime(selectedDetailShift)}</AppText></View>
+            <View style={styles.shiftOptions}>{dateShiftTypes.map((shiftType) => { const selected = selectedShiftTypeId === shiftType.id; return <Pressable key={shiftType.id} onPress={() => setSelectedShiftTypeId(shiftType.id)} style={[styles.shiftOption, { borderColor: theme.border }, selected && { backgroundColor: shiftType.color, borderColor: getShiftBadgeOutlineColor(theme, shiftType.color) ?? shiftType.color }]}><AppText style={{ color: selected ? getShiftLabelColor(theme, shiftType) : theme.text, fontWeight: '700' }}>{shiftType.abbreviation}</AppText></Pressable>; })}</View>
             {schedule.shiftDateOverrides[selectedDay.date] ? <Pressable onPress={() => void restorePatternShift()} style={styles.restoreButton}><AppText variant="caption" style={{ color: theme.accent, fontWeight: '700' }}>기본 근무로 되돌리기</AppText></Pressable> : null}</View>
             <View style={{ marginTop: spacing.sm }}><SettingsGroup><SettingsRow title="데일리 브리핑 보기" description="근무 · 일정 · 틈 · 메모를 한눈에" leading={<SettingsIcon name="calendar-today" colors={calendarShiftColors.training} />} onPress={openDailyBriefing} /></SettingsGroup></View>
             <View style={styles.sectionHeader}><AppText style={{ fontWeight: '700' }}>일정 ({selectedMemos.length + selectedEvents.length + selectedSharedEvents.length})</AppText><Pressable accessibilityRole="button" accessibilityLabel="일정 추가" onPress={() => setIsScheduleTypeVisible(true)}><AppText style={{ color: theme.primary, fontWeight: '700' }}>+ 일정 추가</AppText></Pressable></View>
@@ -715,11 +717,11 @@ export default function CalendarScreen() {
               return <View key={entry.id} style={[styles.overtimeRow, { borderColor: theme.border }]}><View style={styles.scheduleListCopy}><View style={styles.overtimeTitleRow}><AppText style={{ fontWeight: '700' }}>{entry.startTime} ~ {entry.endTime}</AppText><AppText variant="caption" style={{ color: theme.accent, fontWeight: '700' }}>{formatOvertimeDuration(duration)}</AppText></View>{entry.memo ? <AppText variant="caption" tone="secondary">{entry.memo}</AppText> : null}</View><Pressable accessibilityLabel={`${entry.startTime} 초과근무 삭제`} hitSlop={8} onPress={() => void deleteOvertime(entry.id)}><MaterialCommunityIcons name="trash-can-outline" size={21} color={theme.accent} /></Pressable></View>;
             })}
             {selectedOvertimeEntries.length === 0 ? <AppText variant="caption" tone="secondary" style={styles.emptyEvents}>등록된 초과근무가 없어요.</AppText> : null}
-            <View style={[styles.gapDetail, { backgroundColor: '#FDE7E1', borderColor: theme.accent }]}><View style={styles.gapDetailHeader}><AppText style={{ color: theme.accent, fontWeight: '700' }}>오늘의 틈</AppText><AppText variant="caption" style={{ color: theme.accent, fontWeight: '700' }}>총 {formatGapDuration(selectedGapResult.totalGapMinutes)}</AppText></View>{selectedGapResult.gaps.map((gap) => <View key={`${gap.startTime}-${gap.endTime}`} style={styles.gapDetailRow}><AppText variant="caption" style={{ color: theme.accent, fontWeight: '700' }}>{gap.startTime} ~ {gap.endTime}</AppText><AppText variant="caption" style={{ color: theme.accent }}>{formatGapDuration(gap.durationMinutes)}</AppText></View>)}</View>
-            <Pressable onPress={() => void saveShiftEdits()} style={[styles.primarySheetButton, { backgroundColor: theme.primary }]}><AppText style={{ color: theme.surface, fontWeight: '700' }}>완료</AppText></Pressable>
+            <View style={[styles.gapDetail, { backgroundColor: palette.editorGap, borderColor: theme.accent }]}><View style={styles.gapDetailHeader}><AppText style={{ color: gapText, fontWeight: '700' }}>오늘의 틈</AppText><AppText variant="caption" style={{ color: gapText, fontWeight: '700' }}>총 {formatGapDuration(selectedGapResult.totalGapMinutes)}</AppText></View>{selectedGapResult.gaps.map((gap) => <View key={`${gap.startTime}-${gap.endTime}`} style={styles.gapDetailRow}><AppText variant="caption" style={{ color: gapText, fontWeight: '700' }}>{gap.startTime} ~ {gap.endTime}</AppText><AppText variant="caption" style={{ color: gapText }}>{formatGapDuration(gap.durationMinutes)}</AppText></View>)}</View>
+            <Pressable onPress={() => void saveShiftEdits()} style={[styles.primarySheetButton, { backgroundColor: theme.primary }]}><AppText style={{ color: theme.onPrimary, fontWeight: '700' }}>완료</AppText></Pressable>
             </> : editorMode === 'edit' ? <>
             <AppText style={styles.editorLabel}>일정 제목</AppText>
-            <TextInput
+            <ThemedTextInput
               accessibilityLabel="일정 제목 입력"
               onFocus={modalKeyboardScroll.onInputFocus}
               placeholder="일정 제목을 입력하세요"
@@ -735,7 +737,7 @@ export default function CalendarScreen() {
                 return <Pressable key={option.id} accessibilityRole="radio" accessibilityLabel={option.title} accessibilityState={{ selected }}
                   onPress={() => { setMemoTimeEnabled(option.id !== 'untimed'); setMemoAllDay(option.id === 'allDay'); }}
                   style={[styles.timeModeOption, selected && { backgroundColor: theme.primary }]}>
-                  <AppText style={{ color: selected ? theme.surface : theme.text, fontWeight: '700', textAlign: 'center' }}>{option.title}</AppText>
+                  <AppText style={{ color: selected ? theme.onPrimary : theme.text, fontWeight: '700', textAlign: 'center' }}>{option.title}</AppText>
                 </Pressable>;
               })}
             </View>
@@ -762,7 +764,7 @@ export default function CalendarScreen() {
                 <AppText style={{ fontWeight: '700' }}>취소</AppText>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => { void saveSchedule(); }} style={[styles.modalButton, { backgroundColor: theme.accent, borderColor: theme.accent }]}>
-                <AppText style={{ color: theme.surface, fontWeight: '700' }}>저장</AppText>
+                <AppText style={{ color: theme.isDark ? getContrastingTextColor(theme.accent, theme.surface) : theme.surface, fontWeight: '700' }}>저장</AppText>
               </Pressable>
             </View>
             </> : <>
@@ -774,8 +776,8 @@ export default function CalendarScreen() {
             </View>
             {overtimeEndTime < overtimeStartTime ? <AppText variant="caption" tone="secondary" style={styles.overnightNotice}>종료 시간은 다음날로 계산돼요.</AppText> : null}
             <AppText style={styles.editorLabel}>메모 (선택)</AppText>
-            <TextInput accessibilityLabel="초과근무 메모" onFocus={modalKeyboardScroll.onInputFocus} maxLength={200} onChangeText={setOvertimeMemo} placeholder="예: 업무 마무리" placeholderTextColor={theme.textSecondary} style={[styles.memoInput, { borderColor: theme.border, color: theme.text }]} value={overtimeMemo} />
-            <View style={styles.modalActions}><Pressable accessibilityRole="button" onPress={() => setEditorMode('list')} style={[styles.modalButton, { borderColor: theme.border }]}><AppText style={{ fontWeight: '700' }}>취소</AppText></Pressable><Pressable accessibilityRole="button" disabled={isSavingOvertime} onPress={() => void saveOvertime()} style={[styles.modalButton, { backgroundColor: theme.primary, borderColor: theme.primary }, isSavingOvertime && styles.disabled]}><AppText style={{ color: theme.surface, fontWeight: '700' }}>{isSavingOvertime ? '저장 중...' : '저장'}</AppText></Pressable></View>
+            <ThemedTextInput accessibilityLabel="초과근무 메모" onFocus={modalKeyboardScroll.onInputFocus} maxLength={200} onChangeText={setOvertimeMemo} placeholder="예: 업무 마무리" placeholderTextColor={theme.textSecondary} style={[styles.memoInput, { borderColor: theme.border, color: theme.text }]} value={overtimeMemo} />
+            <View style={styles.modalActions}><Pressable accessibilityRole="button" onPress={() => setEditorMode('list')} style={[styles.modalButton, { borderColor: theme.border }]}><AppText style={{ fontWeight: '700' }}>취소</AppText></Pressable><Pressable accessibilityRole="button" disabled={isSavingOvertime} onPress={() => void saveOvertime()} style={[styles.modalButton, { backgroundColor: theme.primary, borderColor: theme.primary }, isSavingOvertime && styles.disabled]}><AppText style={{ color: theme.onPrimary, fontWeight: '700' }}>{isSavingOvertime ? '저장 중...' : '저장'}</AppText></Pressable></View>
             </>}
           </ScrollView>}
           </KeyboardAvoidingView>

@@ -3,16 +3,16 @@
     "name": "모두의 근무",
     "slug": "teum",
     "scheme": "teum",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/modu-work-icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.moduwork.app",
-      "versionCode": 4,
+      "versionCode": 7,
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM"
       ],
@@ -27,7 +27,8 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "./plugins/withSystemBars.cjs"
     ],
     "experiments": {
       "typedRoutes": true

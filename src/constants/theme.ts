@@ -1,4 +1,5 @@
-import { useColorScheme } from 'react-native';
+import { useSyncExternalStore } from 'react';
+import { Appearance } from 'react-native';
 
 export const brandColors = {
   deepNavy: '#243447',
@@ -47,6 +48,14 @@ export const calendarShiftColors = {
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 export type AppTheme = {
+  isDark: boolean;
+  surfaceRaised: string;
+  surfaceMuted: string;
+  onPrimary: string;
+  disabledText: string;
+  scrim: string;
+  saturday: string;
+  sunday: string;
   background: string;
   surface: string;
   text: string;
@@ -58,6 +67,14 @@ export type AppTheme = {
 };
 
 export const lightTheme: AppTheme = {
+  isDark: false,
+  surfaceRaised: brandColors.white,
+  surfaceMuted: brandColors.warmIvory,
+  onPrimary: brandColors.white,
+  disabledText: '#66727D',
+  scrim: 'rgba(0,0,0,0.4)',
+  saturday: '#1976D2',
+  sunday: '#E53935',
   background: brandColors.warmIvory,
   surface: '#FFFFFF',
   text: brandColors.charcoal,
@@ -69,16 +86,41 @@ export const lightTheme: AppTheme = {
 };
 
 export const darkTheme: AppTheme = {
+  isDark: true,
+  surfaceRaised: '#2B4051',
+  surfaceMuted: '#1E2D3B',
+  onPrimary: '#172A3B',
+  disabledText: '#ACB9C3',
+  scrim: 'rgba(8,15,21,0.72)',
+  saturday: '#91C5FF',
+  sunday: '#FFA79D',
   background: '#18232E',
   surface: '#243447',
   text: '#F8F6F1',
   textSecondary: '#C5CDD2',
-  primary: '#F8F6F1',
+  primary: '#A8D2FF',
   accent: brandColors.coral,
   rest: brandColors.sage,
-  border: '#3A4B59',
+  border: '#566A7A',
 };
 
+// Build each style sheet once. System appearance changes select the matching sheet.
+export function createThemedStyles<T>(factory: (theme: AppTheme) => T): () => T {
+  const light = factory(lightTheme);
+  const dark = factory(darkTheme);
+  return function useThemedStyles() {
+    return useAppTheme().isDark ? dark : light;
+  };
+}
+
+function subscribeToAppearance(notify: () => void) {
+  const subscription = Appearance.addChangeListener(notify);
+  return () => subscription.remove();
+}
+
+const serverScheme = () => 'light' as const;
+
 export function useAppTheme(): AppTheme {
-  return useColorScheme() === 'dark' ? darkTheme : lightTheme;
+  const scheme = useSyncExternalStore(subscribeToAppearance, Appearance.getColorScheme, serverScheme);
+  return scheme === 'dark' ? darkTheme : lightTheme;
 }

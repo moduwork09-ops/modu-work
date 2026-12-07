@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText, Card, PrimaryButton, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { useShiftSchedule } from '../src/features/shifts/ShiftScheduleContext';
 import {
@@ -24,12 +25,6 @@ import {
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
 
-const DAY_OFF_COLORS = {
-  mine: '#E7ECE7',
-  other: '#FFE4DE',
-  common: brandColors.coral,
-} as const;
-
 function CalendarCell({
   day,
   data,
@@ -41,19 +36,21 @@ function CalendarCell({
   isSelected: boolean;
   onSelect: () => void;
 }) {
+  const styles = useStyles();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const marker = getCommonDayOffMarker(data);
   const weekday = day.date.getDay();
   const isCommon = marker === 'common';
   const hasOtherDayOff = data ? getOtherDayOffCount(data) > 0 : false;
   const dateColor = isCommon
-    ? brandColors.white
+    ? tones.onAccent
     : !day.isCurrentMonth
       ? theme.textSecondary
       : weekday === 0
-        ? brandColors.coral
+        ? tones.accent
         : weekday === 6
-          ? '#4B6FA8'
+          ? tones.saturday
           : theme.text;
 
   return (
@@ -67,7 +64,7 @@ function CalendarCell({
       <View
         style={[
           styles.dateMarker,
-          marker && { backgroundColor: DAY_OFF_COLORS[marker] },
+          marker && { backgroundColor: tones.dayOff[marker] },
           isSelected && { borderColor: theme.text, borderWidth: 1 },
           !day.isCurrentMonth && !isCommon && styles.outsideMonth,
         ]}
@@ -90,6 +87,7 @@ function MonthCalendar({
   selectedDate?: string;
   onSelect: (date: string) => void;
 }) {
+  const styles = useStyles();
   const weeks = Array.from({ length: 6 }, (_, index) => days.slice(index * 7, index * 7 + 7));
 
   return (
@@ -129,18 +127,20 @@ function MonthCalendar({
 }
 
 function Legend() {
+  const styles = useStyles();
+  const tones = getTogetherColors(useAppTheme());
   return (
     <View style={styles.legend}>
       <View style={styles.legendItem}>
-        <View style={[styles.legendDot, { backgroundColor: DAY_OFF_COLORS.mine }]} />
+        <View style={[styles.legendDot, { backgroundColor: tones.dayOff.mine }]} />
         <AppText variant="caption" style={styles.legendText}>나의 휴무</AppText>
       </View>
       <View style={styles.legendItem}>
-        <View style={[styles.legendDot, { backgroundColor: DAY_OFF_COLORS.other }]} />
+        <View style={[styles.legendDot, { backgroundColor: tones.dayOff.other }]} />
         <AppText variant="caption" style={styles.legendText}>다른 멤버 휴무</AppText>
       </View>
       <View style={styles.legendItem}>
-        <View style={[styles.legendDot, { backgroundColor: DAY_OFF_COLORS.common }]} />
+        <View style={[styles.legendDot, { backgroundColor: tones.dayOff.common }]} />
         <AppText variant="caption" style={styles.legendText}>공통 휴무</AppText>
       </View>
     </View>
@@ -154,6 +154,7 @@ function formatUpcomingDate(localDate: string) {
 }
 
 function UpcomingDayOffRow({ item }: { item: TogetherCommonDayOff }) {
+  const styles = useStyles();
   return (
     <Card style={styles.upcomingCard}>
       <AppText variant="button" style={styles.upcomingDate}>{formatUpcomingDate(item.localDate)}</AppText>
@@ -163,6 +164,7 @@ function UpcomingDayOffRow({ item }: { item: TogetherCommonDayOff }) {
 }
 
 export default function TogetherDaysOffScreen() {
+  const styles = useStyles();
   const params = useLocalSearchParams<{ spaceId?: string | string[] }>();
   const router = useRouter();
   const theme = useAppTheme();
@@ -396,7 +398,7 @@ export default function TogetherDaysOffScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles((tones, theme) => StyleSheet.create({
   screen: {
     paddingBottom: 0,
     paddingTop: spacing.xs,
@@ -438,7 +440,7 @@ const styles = StyleSheet.create({
     width: 32,
   },
   monthTitle: {
-    color: brandColors.deepNavy,
+    color: tones.heading,
     fontSize: 16,
     lineHeight: 22,
   },
@@ -456,16 +458,16 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   weekdayText: {
-    color: brandColors.deepNavy,
+    color: tones.heading,
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 18,
   },
   sundayText: {
-    color: brandColors.coral,
+    color: tones.accent,
   },
   saturdayText: {
-    color: '#4B6FA8',
+    color: tones.saturday,
   },
   calendarRow: {
     flexDirection: 'row',
@@ -485,8 +487,8 @@ const styles = StyleSheet.create({
     width: 30,
   },
   otherDayOffDot: {
-    backgroundColor: DAY_OFF_COLORS.other,
-    borderColor: brandColors.white,
+    backgroundColor: tones.dayOff.other,
+    borderColor: theme.surface,
     borderRadius: 3,
     borderWidth: 1,
     bottom: 1,
@@ -515,7 +517,7 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
   },
   legendDot: {
-    borderColor: '#E5E1D9',
+    borderColor: theme.border,
     borderRadius: 6,
     borderWidth: StyleSheet.hairlineWidth,
     height: 12,
@@ -576,4 +578,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.78,
   },
-});
+}));

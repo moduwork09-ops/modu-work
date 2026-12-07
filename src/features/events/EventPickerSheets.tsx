@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../components';
-import { brandColors, radius, spacing, useAppTheme } from '../../constants';
+import { radius, spacing, useAppTheme } from '../../constants';
 import { getCalendarDateKind } from '../calendar/koreanHolidays';
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
@@ -90,7 +90,7 @@ export function DatePickerSheet({ visible, value, onClose, onConfirm }: DatePick
 
   return (
     <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, theme.isDark && { backgroundColor: theme.scrim }]}>
         <Pressable accessibilityLabel="날짜 선택 닫기" onPress={onClose} style={StyleSheet.absoluteFill} />
         <View style={[styles.sheet, { backgroundColor: theme.surface, paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
           <View style={[styles.grabber, { backgroundColor: theme.border }]} />
@@ -113,7 +113,7 @@ export function DatePickerSheet({ visible, value, onClose, onConfirm }: DatePick
 
           <View style={styles.weekRow}>
             {weekdays.map((item, index) => (
-              <AppText key={item} variant="caption" style={[styles.weekCell, { color: index === 0 ? '#E53935' : index === 6 ? '#1976D2' : theme.textSecondary }]}>
+              <AppText key={item} variant="caption" style={[styles.weekCell, { color: index === 0 ? theme.sunday : index === 6 ? theme.saturday : theme.textSecondary }]}>
                 {item}
               </AppText>
             ))}
@@ -125,7 +125,7 @@ export function DatePickerSheet({ visible, value, onClose, onConfirm }: DatePick
               const { date, day } = cell;
               const selected = date === draft;
               const kind = getCalendarDateKind(date);
-              const dateColor = kind === 'holiday' || kind === 'sunday' ? '#E53935' : kind === 'saturday' ? '#1976D2' : theme.text;
+              const dateColor = kind === 'holiday' || kind === 'sunday' ? theme.sunday : kind === 'saturday' ? theme.saturday : theme.text;
               return (
                 <Pressable
                   key={date}
@@ -136,7 +136,7 @@ export function DatePickerSheet({ visible, value, onClose, onConfirm }: DatePick
                   onPress={() => setDraft(date)}
                   style={({ pressed }) => [styles.dayCell, selected && { backgroundColor: theme.primary }, pressed && !selected && { backgroundColor: theme.border }]}
                 >
-                  <AppText style={{ color: selected ? brandColors.white : dateColor, fontWeight: selected ? '700' : '400' }}>
+                  <AppText style={{ color: selected ? theme.onPrimary : dateColor, fontWeight: selected ? '700' : '400' }}>
                     {day}
                   </AppText>
                 </Pressable>
@@ -145,7 +145,7 @@ export function DatePickerSheet({ visible, value, onClose, onConfirm }: DatePick
           </View>
 
           <Pressable accessibilityRole="button" onPress={() => onConfirm(draft)} style={({ pressed }) => [styles.primaryAction, { backgroundColor: theme.primary, opacity: pressed ? 0.78 : 1 }]}>
-            <AppText style={[styles.actionText, { color: theme.surface }]}>선택 완료</AppText>
+            <AppText style={[styles.actionText, { color: theme.onPrimary }]}>선택 완료</AppText>
           </Pressable>
         </View>
       </View>
@@ -219,7 +219,7 @@ function Wheel({ active, options, value, onChange, label }: WheelProps) {
       >
         {repeatedOptions.map((option, index) => (
           <View key={`${option}-${index}`} style={styles.wheelItem}>
-            <AppText style={[styles.wheelText, { color: theme.text }, option !== value && styles.unselectedWheelText]}>{option}</AppText>
+            <AppText style={[styles.wheelText, { color: theme.text }, option !== value && (theme.isDark ? { color: theme.textSecondary } : styles.unselectedWheelText)]}>{option}</AppText>
           </View>
         ))}
       </ScrollView>
@@ -244,7 +244,7 @@ export function TimePickerSheet({ visible, title, value, onClose, onConfirm, all
 
   return (
     <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, theme.isDark && { backgroundColor: theme.scrim }]}>
         <Pressable accessibilityLabel="시간 선택 닫기" onPress={onClose} style={StyleSheet.absoluteFill} />
         <View style={[styles.sheet, { backgroundColor: theme.surface, paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
           <View style={[styles.grabber, { backgroundColor: theme.border }]} />
@@ -266,7 +266,7 @@ export function TimePickerSheet({ visible, title, value, onClose, onConfirm, all
               <AppText style={styles.actionText}>취소</AppText>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => onConfirm(`${hour}:${minute}`)} style={({ pressed }) => [styles.actionButton, { backgroundColor: theme.primary, borderColor: theme.primary, opacity: pressed ? 0.78 : 1 }]}>
-              <AppText style={[styles.actionText, { color: theme.surface }]}>확인</AppText>
+              <AppText style={[styles.actionText, { color: theme.onPrimary }]}>확인</AppText>
             </Pressable>
           </View>
         </View>

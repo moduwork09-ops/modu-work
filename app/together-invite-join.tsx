@@ -5,7 +5,8 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, PrimaryButton, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { acceptTogetherInvitation } from '../src/features/together/togetherServerData';
 
 function getInviteCodeParam(value: string | string[] | undefined) {
@@ -18,9 +19,11 @@ function getInviteCodeParam(value: string | string[] | undefined) {
 }
 
 export default function TogetherInviteJoinScreen() {
+  const styles = useStyles();
   const params = useLocalSearchParams<{ code?: string | string[] }>();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const insets = useSafeAreaInsets();
   const [code, setCode] = useState(() => getInviteCodeParam(params.code));
   const [isJoining, setIsJoining] = useState(false);
@@ -81,14 +84,14 @@ export default function TogetherInviteJoinScreen() {
             <TextInput accessibilityLabel="초대 코드" autoCapitalize="none" autoCorrect={false} editable={!isJoining} onChangeText={setCode} placeholder="초대 코드 입력" placeholderTextColor={theme.textSecondary} returnKeyType="done" style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]} value={code} />
           </View>
           <PrimaryButton disabled={isJoining} label={isJoining ? '참여하는 중...' : '참여하기'} onPress={() => void join()} style={[styles.primaryButton, isJoining && styles.disabled]} />
-          <View style={styles.privacyNote}><MaterialCommunityIcons name="shield-lock-outline" color={brandColors.deepNavy} size={20} /><View style={styles.privacyText}><AppText style={styles.privacyTitle}>내 정보가 자동으로 모두 공개되지는 않아요.</AppText><AppText variant="caption" tone="secondary">참여 후 내 공유 범위를 직접 선택할 수 있습니다.</AppText></View></View>
+          <View style={styles.privacyNote}><MaterialCommunityIcons name="shield-lock-outline" color={tones.heading} size={20} /><View style={styles.privacyText}><AppText style={styles.privacyTitle}>내 정보가 자동으로 모두 공개되지는 않아요.</AppText><AppText variant="caption" tone="secondary">참여 후 내 공유 범위를 직접 선택할 수 있습니다.</AppText></View></View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   keyboardAvoiding: { flex: 1 },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
@@ -100,10 +103,10 @@ const styles = StyleSheet.create({
   field: { gap: spacing.xs },
   label: { fontSize: 14, fontWeight: '700' },
   input: { borderRadius: radius.md, borderWidth: 1, fontSize: 18, fontWeight: '700', letterSpacing: 2, minHeight: 50, paddingHorizontal: spacing.md },
-  primaryButton: { backgroundColor: brandColors.coral },
-  privacyNote: { alignItems: 'flex-start', backgroundColor: '#EEF1F3', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
+  primaryButton: { backgroundColor: tones.accent },
+  privacyNote: { alignItems: 'flex-start', backgroundColor: tones.neutralSurface, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
   privacyText: { flex: 1, gap: spacing.xxs },
-  privacyTitle: { color: brandColors.deepNavy, fontSize: 14, fontWeight: '700' },
+  privacyTitle: { color: tones.heading, fontSize: 14, fontWeight: '700' },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.76 },
-});
+}));

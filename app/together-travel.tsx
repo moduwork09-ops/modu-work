@@ -5,7 +5,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, PrimaryButton, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { useShiftSchedule } from '../src/features/shifts/ShiftScheduleContext';
 import { getTogetherAvailabilityStatusMessage, type TogetherCommonAvailability } from '../src/features/together/commonAvailabilityPresentation';
@@ -44,6 +45,7 @@ function ChoiceRow<T extends string | number>({ values, selected, label, onSelec
   label: string;
   onSelect: (value: T) => void;
 }) {
+  const styles = useStyles();
   const theme = useAppTheme();
   return <View style={styles.choiceGroup}>
     <AppText variant="caption" style={styles.choiceLabel}>{label}</AppText>
@@ -57,8 +59,10 @@ function ChoiceRow<T extends string | number>({ values, selected, label, onSelec
 }
 
 export default function TogetherTravelScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const schedule = useShiftSchedule();
@@ -360,7 +364,7 @@ export default function TogetherTravelScreen() {
         </Card>
         <PrimaryButton label={visibleSearch.kind === 'loading' ? '검색 중...' : '여행 가능일 검색하기'}
           disabled={visibleSearch.kind === 'loading' || !schedule.isHydrated} onPress={startSearch}
-          style={[styles.searchButton, { backgroundColor: brandColors.coral }]} />
+          style={[styles.searchButton, { backgroundColor: tones.accent }]} />
         <View style={styles.resultsHeading} onLayout={(event) => {
           resultsTopRef.current = event.nativeEvent.layout.y;
           const requestId = pendingResultScrollRef.current;
@@ -386,7 +390,7 @@ export default function TogetherTravelScreen() {
         {visibleSearch.kind === 'ready' && displayedRecommendations.map((item, index) => (
           <Pressable key={`${item.startsAt}:${item.endsAt}`} accessibilityRole="button" accessibilityLabel={`${index < 3 ? `${index + 1}위` : '연가 활용'} 여행 기간, ${formatDate(item.startDate)}부터 ${formatDate(item.endDate)}까지`}
             onPress={() => openDestinations(item)} style={({ pressed }) => [
-              styles.resultCard, { backgroundColor: theme.surface, borderColor: index === 0 ? brandColors.coral : theme.border },
+              styles.resultCard, { backgroundColor: theme.surface, borderColor: index === 0 ? tones.accent : theme.border },
               pressed && styles.pressed,
             ]}>
             <View style={styles.resultTop}>
@@ -410,7 +414,7 @@ export default function TogetherTravelScreen() {
   </Screen>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles((tones, theme) => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   scroll: { flex: 1 },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
@@ -421,7 +425,7 @@ const styles = StyleSheet.create({
   groupChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   groupChip: { alignItems: 'center', borderRadius: radius.xxl, borderWidth: 1, flexDirection: 'row', gap: spacing.xs, maxWidth: '100%', minHeight: 44, paddingHorizontal: spacing.sm },
   groupName: { flexShrink: 1 },
-  selectedRow: { backgroundColor: '#FFF1EA', borderColor: brandColors.coral },
+  selectedRow: { backgroundColor: tones.highlightSurface, borderColor: tones.accent },
   choiceGroup: { gap: spacing.xs },
   choiceLabel: { fontWeight: '700' },
   optionRow: { flexDirection: 'row', gap: spacing.xs },
@@ -430,13 +434,13 @@ const styles = StyleSheet.create({
     minHeight: 44, paddingHorizontal: spacing.xs, width: '30%' },
   directStayButton: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 44 },
   option: { alignItems: 'center', borderRadius: radius.md, borderWidth: 1, flex: 1, minHeight: 44, paddingHorizontal: spacing.xs, justifyContent: 'center' },
-  optionSelected: { backgroundColor: '#FFF1EA', borderColor: brandColors.coral },
-  optionTextSelected: { color: '#A84D37', fontWeight: '700' },
+  optionSelected: { backgroundColor: tones.highlightSurface, borderColor: tones.accent },
+  optionTextSelected: { color: tones.accentText, fontWeight: '700' },
   searchButton: { marginTop: spacing.xs },
   settingsCard: { paddingVertical: spacing.sm },
   settingsHeader: { alignItems: 'center', flexDirection: 'row', minHeight: 52 },
   settingsCopy: { flex: 1, gap: 2 },
-  settingsBody: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#E5E1D9', gap: spacing.md, paddingTop: spacing.md },
+  settingsBody: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border, gap: spacing.md, paddingTop: spacing.md },
   leaveSection: { gap: spacing.sm },
   leaveMember: { gap: spacing.xs },
   leaveStepper: { alignItems: 'center', flexDirection: 'row', gap: spacing.lg, justifyContent: 'center' },
@@ -444,9 +448,9 @@ const styles = StyleSheet.create({
   resultsHeading: { gap: spacing.xxs },
   resultCard: { borderRadius: radius.lg, borderWidth: 1, gap: spacing.xs, padding: spacing.md },
   resultTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  bestLabel: { alignSelf: 'flex-start', backgroundColor: '#FFF1EA', borderRadius: radius.sm, color: '#A84D37', fontWeight: '700', overflow: 'hidden', paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs },
-  rankLabel: { color: brandColors.deepNavy, fontWeight: '700' },
-  leaveBadge: { alignSelf: 'flex-start', backgroundColor: '#FFF1EA', borderRadius: radius.sm, color: '#A84D37', fontWeight: '700', overflow: 'hidden', paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs },
+  bestLabel: { alignSelf: 'flex-start', backgroundColor: tones.highlightSurface, borderRadius: radius.sm, color: tones.accentText, fontWeight: '700', overflow: 'hidden', paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs },
+  rankLabel: { color: tones.heading, fontWeight: '700' },
+  leaveBadge: { alignSelf: 'flex-start', backgroundColor: tones.highlightSurface, borderRadius: radius.sm, color: tones.accentText, fontWeight: '700', overflow: 'hidden', paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs },
   resultDate: { fontSize: 16, lineHeight: 23 },
   pressed: { opacity: 0.75 },
-});
+}));

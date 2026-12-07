@@ -15,15 +15,16 @@ import { scheduleReplacementDayOffProjectionSync } from '../together/dayOffProje
 import { useTutorial } from './TutorialContext';
 
 const tutorialPages = [
-  { title: '내 근무 패턴을 등록하면\n캘린더에 근무가 자동으로 표시돼요.', description: '직접 등록하거나 기본 프리셋·공유 근무표를 이용할 수 있어요.', accent: '#4A82B8', soft: '#EAF3FB' },
-  { title: '근무와 일정을 한눈에 보고\n내가 가능한 시간을 쉽게 찾아보세요.', description: '개인 일정, 메모, 초과근무도 함께 관리할 수 있어요.', accent: '#5F8E68', soft: '#ECF5ED' },
-  { title: '가족이나 동료와 근무를 공유하고\n함께 쉴 수 있는 날을 찾아보세요.', description: '공통 휴무 · 겹치는 틈 · 공동 일정', accent: '#7D66A8', soft: '#F1ECF8' },
-  { title: '교대근무자의 시간을 더 쉽게.', description: '모두의 근무와 함께 시작해요.', accent: '#D98245', soft: '#FFF1E6' },
+  { title: '내 근무 패턴을 등록하면\n캘린더에 근무가 자동으로 표시돼요.', description: '직접 등록하거나 기본 프리셋·공유 근무표를 이용할 수 있어요.', light: { accent: '#4A82B8', soft: '#EAF3FB' }, dark: { accent: '#A3CEF6', soft: '#293C4C' } },
+  { title: '근무와 일정을 한눈에 보고\n내가 가능한 시간을 쉽게 찾아보세요.', description: '개인 일정, 메모, 초과근무도 함께 관리할 수 있어요.', light: { accent: '#5F8E68', soft: '#ECF5ED' }, dark: { accent: '#B2D6B5', soft: '#2D4037' } },
+  { title: '가족이나 동료와 근무를 공유하고\n함께 쉴 수 있는 날을 찾아보세요.', description: '공통 휴무 · 겹치는 틈 · 공동 일정', light: { accent: '#7D66A8', soft: '#F1ECF8' }, dark: { accent: '#C5B3EC', soft: '#383246' } },
+  { title: '교대근무자의 시간을 더 쉽게.', description: '모두의 근무와 함께 시작해요.', light: { accent: '#D98245', soft: '#FFF1E6' }, dark: { accent: '#F0B68D', soft: '#46362F' } },
 ] as const;
 
 export function TutorialScreen() {
   const router = useRouter();
   const theme = useAppTheme();
+  const palette = theme.isDark ? 'dark' : 'light';
   const insets = useSafeAreaInsets();
   const { mode } = useLocalSearchParams<{ mode?: string | string[] }>();
   const replay = mode === 'replay';
@@ -104,13 +105,13 @@ export function TutorialScreen() {
         <ScrollView ref={scrollRef} horizontal pagingEnabled bounces={false} onMomentumScrollEnd={onMomentumScrollEnd} showsHorizontalScrollIndicator={false}>
           {tutorialPages.map((page, index) => (
             <ScrollView key={page.title} contentContainerStyle={styles.page} showsVerticalScrollIndicator={false} style={{ width: pageWidth }}>
-              <Card style={[styles.card, { borderColor: page.accent, backgroundColor: theme.surface }]}>
-                <View style={[styles.numberBadge, { backgroundColor: page.soft }]}><AppText variant="caption" style={{ color: page.accent, fontWeight: '700' }}>{index + 1}</AppText></View>
+              <Card style={[styles.card, { borderColor: page[palette].accent, backgroundColor: theme.surface }]}>
+                <View style={[styles.numberBadge, { backgroundColor: page[palette].soft }]}><AppText variant="caption" style={{ color: page[palette].accent, fontWeight: '700' }}>{index + 1}</AppText></View>
                 <View style={styles.copy}>
                   <AppText variant="heading" style={styles.title}>{page.title}</AppText>
                   <AppText tone="secondary" style={styles.description}>{page.description}</AppText>
                 </View>
-                <View style={[styles.preview, { backgroundColor: page.soft }]}><TutorialPreview index={index} accent={page.accent} /></View>
+                <View style={[styles.preview, { backgroundColor: page[palette].soft }]}><TutorialPreview index={index} accent={page[palette].accent} /></View>
               </Card>
             </ScrollView>
           ))}
@@ -118,7 +119,7 @@ export function TutorialScreen() {
       </View>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
         <View accessible accessibilityLabel={`${tutorialPages.length}페이지 중 ${pageIndex + 1}페이지`} style={styles.dots}>
-          {tutorialPages.map((page, index) => <View key={page.title} style={[styles.dot, { backgroundColor: index === pageIndex ? tutorialPages[pageIndex].accent : theme.border }, index === pageIndex && styles.activeDot]} />)}
+          {tutorialPages.map((page, index) => <View key={page.title} style={[styles.dot, { backgroundColor: index === pageIndex ? page[palette].accent : theme.border }, index === pageIndex && styles.activeDot]} />)}
         </View>
         <PrimaryButton
           accessibilityLabel={pageIndex === 3 ? (replay ? '사용 방법 닫기' : '내 근무표 설정하기') : `다음 페이지, ${pageIndex + 2}페이지`}
@@ -140,14 +141,24 @@ function TutorialPreview({ index, accent }: { index: number; accent: string }) {
   return <GapPreview accent={accent} />;
 }
 
+const darkPreviewShifts = {
+  day: { background: '#625328', text: '#FFE8A1' },
+  night: { background: '#35475A', text: '#E0EDFA' },
+  offDuty: { background: '#453E54', text: '#E1D9F3' },
+  rest: { background: '#3B4B40', text: '#D5E8D2' },
+};
+
 function ShiftPreview() {
-  const shifts = [calendarShiftColors.day, calendarShiftColors.night, calendarShiftColors.offDuty, calendarShiftColors.rest];
+  const colors = useAppTheme().isDark ? darkPreviewShifts : calendarShiftColors;
+  const shifts = [colors.day, colors.night, colors.offDuty, colors.rest];
   const labels = ['주', '야', '비', '휴'];
   return <View style={styles.monthPreview}><View style={styles.weekdays}>{['월', '화', '수', '목', '금', '토', '일'].map((day) => <AppText key={day} variant="caption" tone="secondary" style={styles.weekday}>{day}</AppText>)}</View><View style={styles.shiftGrid}>{Array.from({ length: 14 }, (_, index) => { const shiftIndex = index % shifts.length; return <View key={index} style={[styles.shiftBadge, { backgroundColor: shifts[shiftIndex].background }]}><AppText style={[styles.shiftBadgeText, { color: shifts[shiftIndex].text }]}>{labels[shiftIndex]}</AppText></View>; })}</View></View>;
 }
 
 function CalendarPreview() {
-  return <View style={styles.calendarPreview}><View style={styles.calendarDate}><AppText variant="heading">27</AppText><View style={[styles.previewShift, { backgroundColor: calendarShiftColors.day.background }]}><AppText variant="caption" style={{ color: calendarShiftColors.day.text, fontWeight: '700' }}>주간</AppText></View></View><View style={styles.previewRows}><View style={[styles.previewRow, { backgroundColor: '#D7EDB5' }]}><AppText variant="caption" numberOfLines={1}>11:00 병원</AppText></View><View style={[styles.previewRow, { backgroundColor: '#BFE7F5' }]}><AppText variant="caption" numberOfLines={1}>아이 하원</AppText></View></View></View>;
+  const theme = useAppTheme();
+  const day = theme.isDark ? darkPreviewShifts.day : calendarShiftColors.day;
+  return <View style={styles.calendarPreview}><View style={styles.calendarDate}><AppText variant="heading">27</AppText><View style={[styles.previewShift, { backgroundColor: day.background }]}><AppText variant="caption" style={{ color: day.text, fontWeight: '700' }}>주간</AppText></View></View><View style={styles.previewRows}><View style={[styles.previewRow, { backgroundColor: theme.isDark ? '#40523C' : '#D7EDB5' }]}><AppText variant="caption" numberOfLines={1}>11:00 병원</AppText></View><View style={[styles.previewRow, { backgroundColor: theme.isDark ? '#364D5C' : '#BFE7F5' }]}><AppText variant="caption" numberOfLines={1}>아이 하원</AppText></View></View></View>;
 }
 
 function GapPreview({ accent }: { accent: string }) {
@@ -155,7 +166,9 @@ function GapPreview({ accent }: { accent: string }) {
 }
 
 function TogetherPreview({ accent }: { accent: string }) {
-  return <View style={styles.togetherPreview}><View style={styles.togetherHeader}><View><AppText style={{ fontWeight: '700' }}>우리 가족</AppText><AppText variant="caption" tone="secondary">3명</AppText></View><View style={styles.avatars}>{[0, 1, 2].map((item) => <View key={item} style={[styles.avatar, { backgroundColor: item === 0 ? accent : brandColors.sage }]} />)}</View></View><View style={styles.togetherRow}><AppText variant="caption" tone="secondary">공통 휴무</AppText><AppText style={{ fontWeight: '700' }}>8월 30일</AppText></View><View style={styles.togetherRow}><AppText variant="caption" tone="secondary">함께 가능한 시간</AppText><AppText style={{ color: accent, fontWeight: '700' }}>18:00 ~ 21:00</AppText></View></View>;
+  const theme = useAppTheme();
+  const rowBackground = theme.isDark ? theme.surfaceRaised : 'rgba(255,255,255,0.72)';
+  return <View style={styles.togetherPreview}><View style={styles.togetherHeader}><View><AppText style={{ fontWeight: '700' }}>우리 가족</AppText><AppText variant="caption" tone="secondary">3명</AppText></View><View style={styles.avatars}>{[0, 1, 2].map((item) => <View key={item} style={[styles.avatar, { borderColor: theme.surface, backgroundColor: item === 0 ? accent : brandColors.sage }]} />)}</View></View><View style={[styles.togetherRow, { backgroundColor: rowBackground }]}><AppText variant="caption" tone="secondary">공통 휴무</AppText><AppText style={{ fontWeight: '700' }}>8월 30일</AppText></View><View style={[styles.togetherRow, { backgroundColor: rowBackground }]}><AppText variant="caption" tone="secondary">함께 가능한 시간</AppText><AppText style={{ color: accent, fontWeight: '700' }}>18:00 ~ 21:00</AppText></View></View>;
 }
 
 const styles = StyleSheet.create({
@@ -194,6 +207,6 @@ const styles = StyleSheet.create({
   togetherPreview: { gap: spacing.md },
   togetherHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   avatars: { flexDirection: 'row' },
-  avatar: { borderColor: brandColors.white, borderRadius: 16, borderWidth: 2, height: 32, marginLeft: -6, width: 32 },
-  togetherRow: { backgroundColor: 'rgba(255,255,255,0.72)', borderRadius: radius.md, gap: spacing.xxs, padding: spacing.sm },
+  avatar: { borderRadius: 16, borderWidth: 2, height: 32, marginLeft: -6, width: 32 },
+  togetherRow: { borderRadius: radius.md, gap: spacing.xxs, padding: spacing.sm },
 });

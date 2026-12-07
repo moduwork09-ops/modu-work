@@ -16,10 +16,12 @@ import { dispatchPendingTogetherPush, refreshTogetherPushRegistration } from './
 import { parseTogetherPushForOwner, togetherPushTapDestination } from './togetherPushNotification';
 const store = createNotificationSettingsStore(AsyncStorage);
 const NOTIFICATION_ONBOARDING_SEEN_KEY = '@modu-work/notification-onboarding-seen-v1';
-type Value = { settings: NotificationSettings; ready: boolean; saving: boolean; permission: boolean; exactCapability: boolean | null; error: string | null; update(patch: Partial<NotificationSettings>): Promise<void>; requestPermission(): Promise<void>; refresh(): void };
+type Value = { initialPromptSettled: boolean; settings: NotificationSettings; ready: boolean; saving: boolean; permission: boolean; exactCapability: boolean | null; error: string | null; update(patch: Partial<NotificationSettings>): Promise<void>; requestPermission(): Promise<void>; refresh(): void };
 const Context = createContext<Value | null>(null);
 export function NotificationProvider({ children }: PropsWithChildren) {
   const { session } = useAuth(); const owner = session?.user.id; const schedule = useShiftSchedule(); const router = useRouter(); const pathname = usePathname(); const navigation = useRootNavigationState();
+  const [promptFinished, setPromptFinished] = useState(false);
+  const initialPromptSettled = !owner || Platform.OS !== 'android' || promptFinished;
   const [settings, setSettings] = useState(DEFAULT_NOTIFICATION_SETTINGS); const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false); const [permission, setPermission] = useState(false); const [error, setError] = useState<string | null>(null);
   const [exactCapability, setExactCapability] = useState<boolean | null>(null);
@@ -75,15 +77,19 @@ export function NotificationProvider({ children }: PropsWithChildren) {
     if (!owner || !navigation?.key || onboardingPrompted.current || Platform.OS !== 'android') return;
     let active = true;
 
+    const finish = () => { if (active) setPromptFinished(true); };
     void (async () => {
       const seen = await AsyncStorage.getItem(NOTIFICATION_ONBOARDING_SEEN_KEY);
-      if (!active || seen === '1') return;
+      if (!active) return;
+      if (seen === '1') { finish(); return; }
 
       const notificationPermission = await Notifications.getPermissionsAsync();
+      if (!active) return;
       const exact = getExactAlarmCapability();
 
       if (notificationPermission.granted && (!showsExactAlarmSettings || exact === true)) {
         await AsyncStorage.setItem(NOTIFICATION_ONBOARDING_SEEN_KEY, '1');
+        finish();
         return;
       }
 
@@ -101,7 +107,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
           {
             text: '나중에',
             style: 'cancel',
-            onPress: markSeen,
+            onPress: () => { markSeen(); finish(); },
           },
           {
             text: '알림 설정하기',
@@ -122,14 +128,14 @@ export function NotificationProvider({ children }: PropsWithChildren) {
                   if (mounted.current) {
                     setError('알림 설정을 열지 못했어요. MY > 알림 설정에서 다시 시도해 주세요.');
                   }
-                }
+                } finally { finish(); }
               })();
             },
           },
         ],
-        { cancelable: true, onDismiss: markSeen },
+        { cancelable: true, onDismiss: () => { markSeen(); finish(); } },
       );
-    })().catch(() => {});
+    })().catch(finish);
 
     return () => { active = false; };
   }, [owner, navigation?.key, refresh]);
@@ -191,6 +197,6 @@ export function NotificationProvider({ children }: PropsWithChildren) {
       }
     } finally { lock.current = false; if (mounted.current) setSaving(false); }
   };
-  return <Context.Provider value={{ settings, ready, saving, permission, exactCapability, error, update, requestPermission, refresh }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ initialPromptSettled, settings, ready, saving, permission, exactCapability, error, update, requestPermission, refresh }}>{children}</Context.Provider>;
 }
 export function useNotificationSettings() { const value = use(Context); if (!value) throw new Error('NotificationProvider required'); return value; }

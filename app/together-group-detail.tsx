@@ -5,7 +5,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { getTogetherSpaceTypeLabel } from '../src/features/together/sharePolicyPresentation';
 import {
@@ -67,6 +68,7 @@ function getMemberDisplay(displayName: string | null) {
 }
 
 function Header({ onEdit }: { onEdit?: () => void }) {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
 
@@ -86,6 +88,7 @@ function Header({ onEdit }: { onEdit?: () => void }) {
 }
 
 function MemberList({ members }: { members: TogetherMember[] }) {
+  const styles = useStyles();
   const theme = useAppTheme();
 
   if (members.length === 0) {
@@ -128,7 +131,9 @@ function formatSharedEventDateTime(startsAt: string, endsAt: string) {
 }
 
 function SharedEventList({ events }: { events: SharedEvent[] }) {
+  const styles = useStyles();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
 
   if (events.length === 0) {
     return <Card style={styles.emptyCard}><AppText tone="secondary">아직 등록된 공동 일정이 없어요.</AppText></Card>;
@@ -139,7 +144,7 @@ function SharedEventList({ events }: { events: SharedEvent[] }) {
       {events.map((event, index) => (
         <View key={event.id} style={[styles.eventRow, index > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
           <View style={styles.eventIcon}>
-            <MaterialCommunityIcons name="calendar-clock-outline" color={brandColors.coral} size={20} />
+            <MaterialCommunityIcons name="calendar-clock-outline" color={tones.accent} size={20} />
           </View>
           <View style={styles.eventText}>
             <AppText style={styles.eventTitle} numberOfLines={1}>{event.title}</AppText>
@@ -153,6 +158,8 @@ function SharedEventList({ events }: { events: SharedEvent[] }) {
 }
 
 export default function TogetherGroupDetailScreen() {
+  const styles = useStyles();
+  const tones = getTogetherColors(useAppTheme());
   const params = useLocalSearchParams<{ spaceId?: string | string[] }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -233,7 +240,7 @@ export default function TogetherGroupDetailScreen() {
             <AppText variant="button" style={styles.sectionTitle}>함께하는 사람</AppText>
             <MemberList members={members} />
             <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/together-invite', params: { spaceId: space.id } })} style={({ pressed }) => [styles.inviteButton, pressed && styles.pressed]}>
-              <MaterialCommunityIcons name="account-plus-outline" color={brandColors.coral} size={20} />
+              <MaterialCommunityIcons name="account-plus-outline" color={tones.accent} size={20} />
               <AppText style={styles.inviteText}>사람 초대하기</AppText>
             </Pressable>
           </View>
@@ -266,7 +273,7 @@ export default function TogetherGroupDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
   headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 },
@@ -278,23 +285,23 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 15 },
   memberCard: { paddingHorizontal: spacing.md, paddingVertical: 0 },
   memberRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minHeight: 66, paddingVertical: spacing.xs },
-  avatar: { alignItems: 'center', backgroundColor: '#F8D6CA', borderRadius: 20, height: 40, justifyContent: 'center', width: 40 },
-  avatarText: { color: brandColors.deepNavy, fontWeight: '700' },
+  avatar: { alignItems: 'center', backgroundColor: tones.avatarColors[0], borderRadius: 20, height: 40, justifyContent: 'center', width: 40 },
+  avatarText: { color: tones.heading, fontWeight: '700' },
   memberText: { flex: 1 },
   memberName: { fontSize: 15, fontWeight: '700' },
-  ownerBadge: { backgroundColor: '#EEF1F3', borderRadius: radius.xxl, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
-  ownerText: { color: brandColors.deepNavy, fontSize: 12, fontWeight: '700' },
+  ownerBadge: { backgroundColor: tones.neutralSurface, borderRadius: radius.xxl, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  ownerText: { color: tones.heading, fontSize: 12, fontWeight: '700' },
   emptyCard: { alignItems: 'center', paddingVertical: spacing.xl },
   eventCard: { paddingHorizontal: spacing.md, paddingVertical: 0 },
   eventRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minHeight: 72, paddingVertical: spacing.sm },
-  eventIcon: { alignItems: 'center', backgroundColor: '#FFF0E9', borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
+  eventIcon: { alignItems: 'center', backgroundColor: tones.accentSurface, borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
   eventText: { flex: 1, gap: 1 },
   eventTitle: { fontSize: 15, fontWeight: '700' },
-  inviteButton: { alignItems: 'center', backgroundColor: '#FFF0E9', borderColor: '#F5D8CC', borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.xs, justifyContent: 'center', minHeight: 46 },
-  inviteText: { color: brandColors.coral, fontSize: 14, fontWeight: '700' },
+  inviteButton: { alignItems: 'center', backgroundColor: tones.accentSurface, borderColor: tones.accentBorder, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.xs, justifyContent: 'center', minHeight: 46 },
+  inviteText: { color: tones.accent, fontSize: 14, fontWeight: '700' },
   shareCard: { padding: spacing.md },
-  shareSummary: { color: brandColors.coral, fontSize: 16, fontWeight: '700' },
+  shareSummary: { color: tones.accent, fontSize: 16, fontWeight: '700' },
   state: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  retryText: { color: brandColors.coral, fontWeight: '700', marginTop: spacing.xs },
+  retryText: { color: tones.accent, fontWeight: '700', marginTop: spacing.xs },
   pressed: { opacity: 0.76 },
-});
+}));

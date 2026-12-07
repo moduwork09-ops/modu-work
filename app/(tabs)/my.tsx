@@ -137,6 +137,7 @@ export default function MyScreen() {
     ] },
     { title: '도움말', rows: [
       { title: '사용 방법', description: '핵심 기능을 다시 확인해요', icon: 'book-open-page-variant-outline', colors: calendarShiftColors.offDuty, onPress: () => router.push({ pathname: '/tutorial', params: { mode: 'replay' } }) },
+      { title: '업데이트 내역', description: '버전별로 달라진 내용을 확인해요', icon: 'history', colors: calendarShiftColors.training, onPress: () => router.push('/update-history' as Href) },
       { title: '베타 피드백', description: '불편한 점과 필요한 기능을 알려주세요', icon: 'comment-text-outline', colors: calendarShiftColors.training, onPress: () => router.push('/beta-feedback') },
     ] },
     { title: '데이터 관리', rows: [

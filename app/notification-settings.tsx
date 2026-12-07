@@ -42,7 +42,7 @@ export default function NotificationSettingsScreen() {
       <AppText variant="caption" tone="secondary">근무 시작·개인 일정 알림은 앞으로 14일을 갱신하며 시간 없는 일정과 공동 일정은 제외돼요. 오늘의 브리핑은 별도 설정에 따라 앞으로 30일을 갱신해요. 기기 절전 설정에 따라 알림이 늦어질 수 있어요.</AppText>
     </ScrollView>
     <Modal transparent animationType="slide" visible={picker !== null} onRequestClose={() => setPicker(null)}>
-      <View style={styles.overlay}><View style={[styles.sheet, { backgroundColor: theme.surface, paddingBottom: spacing.lg + insets.bottom }]}>
+      <View style={[styles.overlay, theme.isDark && { backgroundColor: theme.scrim }]}><View style={[styles.sheet, { backgroundColor: theme.surfaceRaised, paddingBottom: spacing.lg + insets.bottom }]}>
         <View style={styles.sheetHeader}><AppText variant="heading">{picker === 'shiftLeadMinutes' ? '근무 시작 전' : '개인 일정 전'}</AppText><Pressable accessibilityLabel="닫기" onPress={() => setPicker(null)}><MaterialCommunityIcons name="close" size={24} color={theme.text} /></Pressable></View>
         <ScrollView style={{ flexShrink: 1 }}>{(picker === 'shiftLeadMinutes' ? SHIFT_LEADS : PERSONAL_LEADS).map(minutes => <Pressable key={minutes} accessibilityRole="radio" accessibilityState={{ selected: picker !== null && settings[picker] === minutes }} disabled={disabled} onPress={() => { if (picker) { const field = picker; void act(async () => { await update({ [field]: minutes } as Partial<NotificationSettings>); setPicker(null); }); } }} style={styles.option}><MaterialCommunityIcons name={picker !== null && settings[picker] === minutes ? 'radiobox-marked' : 'radiobox-blank'} size={22} color={theme.primary} /><AppText>{notificationLeadLabel(minutes)}</AppText></Pressable>)}</ScrollView>
       </View></View>

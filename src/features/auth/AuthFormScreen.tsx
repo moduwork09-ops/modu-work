@@ -1,10 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, PrimaryButton, Screen } from '../../components';
+import { AppText, PrimaryButton, Screen, ThemedTextInput as TextInput } from '../../components';
 import { radius, spacing, useAppTheme } from '../../constants';
 import { getAuthErrorMessage, logAuthError } from './authError';
 import { useAuth } from './AuthContext';

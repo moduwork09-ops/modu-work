@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, Screen } from '../src/components';
 import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { getTogetherSpaceTypeLabel } from '../src/features/together/sharePolicyPresentation';
 import { getTogetherGroupManagementAction, type TogetherGroupManagementAction } from '../src/features/together/togetherGroupManagement';
@@ -19,6 +20,7 @@ import {
 import type { TogetherSpace } from '../src/features/together/types';
 
 function Header() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
   return <View style={styles.header}>
@@ -33,6 +35,7 @@ function Header() {
 }
 
 function GroupCard({ disabled, space }: { disabled: boolean; space: TogetherSpace }) {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
   return <Pressable
@@ -63,6 +66,7 @@ function isCurrentManagementRequest(
 }
 
 export default function TogetherManageScreen() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const theme = useAppTheme();
@@ -250,7 +254,7 @@ export default function TogetherManageScreen() {
   </Screen>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
   headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 },
@@ -274,8 +278,8 @@ const styles = StyleSheet.create({
   changeSelection: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', minHeight: 36 },
   dangerCopy: { gap: 2 },
   dangerName: { fontSize: 15, fontWeight: '700' },
-  dangerButton: { alignItems: 'center', backgroundColor: '#FFF0E9', borderColor: '#F5D8CC', borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.xs, justifyContent: 'center', minHeight: 46 },
+  dangerButton: { alignItems: 'center', backgroundColor: tones.accentSurface, borderColor: tones.accentBorder, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.xs, justifyContent: 'center', minHeight: 46 },
   dangerButtonText: { fontSize: 14, fontWeight: '700' },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.76 },
-});
+}));

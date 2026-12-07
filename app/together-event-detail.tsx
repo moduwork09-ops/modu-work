@@ -5,7 +5,8 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { DatePickerSheet, formatReadableDate, TimePickerSheet } from '../src/features/events/EventPickerSheets';
 import { createSharedEventCalendarItem } from '../src/features/together/sharedEventCalendarPresentation';
@@ -18,6 +19,7 @@ type DetailState = { status: 'loading' | 'missing' | 'error' } | { status: 'read
 type Picker = 'date' | 'start' | 'end' | null;
 
 export default function TogetherEventDetailScreen() {
+  const styles = useStyles();
   const { eventId, spaceId } = useLocalSearchParams<{ eventId?: string; spaceId?: string }>();
   const router = useRouter();
   const theme = useAppTheme();
@@ -203,7 +205,7 @@ export default function TogetherEventDetailScreen() {
   </Screen>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles((tones, theme) => StyleSheet.create({
   screen: { paddingTop: spacing.xs, paddingBottom: 0 },
   flex: { flex: 1 },
   content: { gap: spacing.md },
@@ -211,19 +213,19 @@ const styles = StyleSheet.create({
   back: { alignItems: 'center', justifyContent: 'center', width: 36, height: 36 },
   headerTitle: { fontSize: 18 },
   stateCard: { gap: spacing.sm, padding: spacing.lg },
-  summary: { backgroundColor: '#FFF1EA', borderColor: '#F5D8CC', gap: spacing.xs, padding: spacing.md },
-  title: { color: brandColors.deepNavy, fontSize: 21 },
-  time: { color: brandColors.coral, fontSize: 20, fontWeight: '700' },
+  summary: { backgroundColor: tones.highlightSurface, borderColor: tones.accentBorder, gap: spacing.xs, padding: spacing.md },
+  title: { color: tones.heading, fontSize: 21 },
+  time: { color: tones.accent, fontSize: 20, fontWeight: '700' },
   info: { gap: spacing.xs, padding: spacing.md },
   label: { fontSize: 13, fontWeight: '700', marginTop: spacing.xs },
   actions: { flexDirection: 'row', gap: spacing.xs },
   action: { alignItems: 'center', borderRadius: radius.md, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 46 },
-  destructive: { backgroundColor: '#FFF0ED', borderColor: '#F4D0C9' },
-  deleteText: { color: '#B94638' },
+  destructive: { backgroundColor: tones.destructiveSurface, borderColor: tones.destructiveBorder },
+  deleteText: { color: tones.destructiveText },
   editor: { gap: spacing.xs, padding: spacing.md },
   field: { borderRadius: radius.md, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
   timeFields: { flexDirection: 'row', gap: spacing.xs },
   half: { flex: 1 },
   memoInput: { minHeight: 90, paddingVertical: spacing.xs },
-  saveText: { color: '#FFFFFF', fontWeight: '700' },
-});
+  saveText: { color: theme.onPrimary, fontWeight: '700' },
+}));

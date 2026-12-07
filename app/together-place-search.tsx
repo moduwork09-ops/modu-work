@@ -5,7 +5,8 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import {
   PlaceSearchConfigurationError,
   RECOMMENDED_PLACES,
@@ -17,6 +18,7 @@ import {
 type SearchStatus = 'idle' | 'loading' | 'success' | 'empty' | 'error';
 
 function Header({ onBack }: { onBack: () => void }) {
+  const styles = useStyles();
   const theme = useAppTheme();
   return (
     <View style={styles.header}>
@@ -30,8 +32,10 @@ function Header({ onBack }: { onBack: () => void }) {
 }
 
 export default function TogetherPlaceSearchScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [places, setPlaces] = useState<PlaceSearchResult[]>(RECOMMENDED_PLACES);
@@ -99,7 +103,7 @@ export default function TogetherPlaceSearchScreen() {
       <ScrollView contentContainerStyle={[styles.results, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.resultsScroll}>
         {status === 'loading' ? (
           <View style={styles.emptyState}>
-            <MaterialCommunityIcons name="map-search-outline" color={brandColors.coral} size={34} />
+            <MaterialCommunityIcons name="map-search-outline" color={tones.accent} size={34} />
             <AppText style={styles.emptyTitle}>장소를 찾고 있어요...</AppText>
           </View>
         ) : status === 'error' ? (
@@ -128,7 +132,7 @@ export default function TogetherPlaceSearchScreen() {
               style={({ pressed }) => [styles.placeRow, pressed && styles.placeRowPressed]}
             >
               <View style={styles.placeIcon} accessibilityElementsHidden>
-                <MaterialCommunityIcons name="map-marker-outline" color={brandColors.coral} size={21} />
+                <MaterialCommunityIcons name="map-marker-outline" color={tones.accent} size={21} />
               </View>
               <View style={styles.placeTextArea}>
                 <View style={styles.placeTitleRow}>
@@ -153,7 +157,7 @@ export default function TogetherPlaceSearchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
   headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 },
@@ -166,14 +170,14 @@ const styles = StyleSheet.create({
   results: { flexGrow: 1 },
   divider: { height: StyleSheet.hairlineWidth, marginLeft: 48 },
   placeRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.xs, minHeight: 76, paddingVertical: spacing.sm },
-  placeRowPressed: { backgroundColor: '#FFF6F1' },
-  placeIcon: { alignItems: 'center', backgroundColor: '#FFF0E9', borderRadius: radius.md, height: 38, justifyContent: 'center', width: 38 },
+  placeRowPressed: { backgroundColor: tones.pressedSurface },
+  placeIcon: { alignItems: 'center', backgroundColor: tones.accentSurface, borderRadius: radius.md, height: 38, justifyContent: 'center', width: 38 },
   placeTextArea: { flex: 1, gap: 1 },
   placeTitleRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.xs },
   placeName: { fontSize: 14, fontWeight: '700', lineHeight: 20 },
   emptyState: { alignItems: 'center', flex: 1, gap: spacing.xs, justifyContent: 'center', paddingBottom: spacing.xxl },
   emptyTitle: { fontSize: 15, fontWeight: '700', lineHeight: 21 },
   retryButton: { borderRadius: radius.xxl, borderWidth: 1, marginTop: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  retryText: { color: brandColors.coral, fontSize: 13, fontWeight: '700', lineHeight: 18 },
+  retryText: { color: tones.accent, fontSize: 13, fontWeight: '700', lineHeight: 18 },
   pressed: { opacity: 0.78 },
-});
+}));
