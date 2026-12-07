@@ -10,6 +10,17 @@ import { createNotificationSettingsStore } from './notificationSettings';
 import { createTogetherPushLifecycle } from './togetherPushLifecycle';
 
 const tokenKey = (owner: string) => getUserScopedStorageKey(owner, 'modu-work.together-push-token.v1');
+const remotePushEnabled = Constants.expoConfig?.extra?.togetherPushEnabled === true;
+
+// Expo can persist its own device-token update setting before our registration RPC runs.
+let disableAutoRegistration: Promise<void> | undefined;
+function disableLegacyAutoRegistration() {
+  if (Platform.OS === 'web') return;
+  disableAutoRegistration ??= Notifications.setAutoServerRegistrationEnabledAsync(false)
+    .catch(() => { disableAutoRegistration = undefined; });
+  return disableAutoRegistration;
+}
+if (!remotePushEnabled) void disableLegacyAutoRegistration();
 
 async function requireCurrentOwner(owner: string) {
   const { data: { session } } = await supabase.auth.getSession();
@@ -55,12 +66,19 @@ const lifecycle = createTogetherPushLifecycle({
 
 const notificationSettings = createNotificationSettingsStore(AsyncStorage);
 export async function refreshTogetherPushRegistration(owner: string, enabled?: boolean): Promise<void> {
+  if (!remotePushEnabled) return disableLegacyAutoRegistration();
   const shouldRegister = enabled ?? (await notificationSettings.load(owner)).enabled;
   await lifecycle.refresh(owner, shouldRegister);
 }
-export const unregisterTogetherPushBeforeSignOut = lifecycle.beforeSignOut;
+export async function unregisterTogetherPushBeforeSignOut(owner: string): Promise<void> {
+  if (remotePushEnabled) return lifecycle.beforeSignOut(owner);
+  // v5 cached the token before the unavailable production registration RPC.
+  // Removing that local cache is best effort and must not block account logout.
+  await AsyncStorage.removeItem(tokenKey(owner)).catch(() => {});
+}
 
 export async function dispatchPendingTogetherPush(): Promise<void> {
+  if (!remotePushEnabled) return;
   const { error } = await supabase.functions.invoke('together-shared-event-push', { body: {} });
   if (error) throw error;
 }

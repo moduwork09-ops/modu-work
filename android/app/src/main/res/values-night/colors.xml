@@ -1,0 +1,6 @@
+<resources>
+  <color name="splashscreen_background">#18232E</color>
+  <color name="system_bar_surface">#243447</color>
+  <color name="colorPrimary">#A8D2FF</color>
+  <color name="colorPrimaryDark">#18232E</color>
+</resources>

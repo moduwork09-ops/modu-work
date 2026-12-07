@@ -1,8 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { AppText, Card, PrimaryButton, Screen } from '../src/components';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText, Card, PrimaryButton, Screen, ThemedTextInput as TextInput } from '../src/components';
 import { useFocusedInputScroll } from '../src/components/useFocusedInputScroll';
 import { radius, spacing, useAppTheme } from '../src/constants';
 import { useSalarySettings } from '../src/features/salary/useSalarySettings';

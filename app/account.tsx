@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -110,9 +110,10 @@ export default function AccountScreen() {
                 <AppText variant="caption" tone="secondary">ID {currentProfile.id.slice(0, 8)}...</AppText>
               ) : null}
             </View>
-            <AppText variant="caption" tone="secondary">함께 기능 서버 연결은 다음 단계에서 진행합니다.</AppText>
+
             {errorMessage ? <AppText accessibilityRole="alert" selectable style={{ color: theme.accent }}>{errorMessage}</AppText> : null}
             <PrimaryButton disabled={isSigningOut} label={isSigningOut ? '로그아웃 중...' : '로그아웃'} onPress={() => void handleSignOut()} style={isSigningOut ? styles.disabled : undefined} />
+            <Pressable accessibilityRole="button" accessibilityLabel="회원 탈퇴" disabled={isSigningOut} onPress={() => router.push('/delete-account' as Href)} style={{ alignSelf: 'flex-start', paddingVertical: spacing.sm }}><AppText variant="caption" style={{ color: theme.accent }}>회원 탈퇴</AppText></Pressable>
           </Card>
         ) : (
           <Card style={styles.card}>

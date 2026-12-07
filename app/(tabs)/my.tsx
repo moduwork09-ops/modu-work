@@ -4,6 +4,7 @@ import { Fragment, useState, type ComponentProps } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { openSupportLink } from '../../src/features/support/supportLinks';
 import { AppText, Screen } from '../../src/components';
 import { calendarShiftColors, radius, spacing, useAppTheme } from '../../src/constants';
 import { useAuth } from '../../src/features/auth/AuthContext';
@@ -137,12 +138,17 @@ export default function MyScreen() {
     ] },
     { title: '도움말', rows: [
       { title: '사용 방법', description: '핵심 기능을 다시 확인해요', icon: 'book-open-page-variant-outline', colors: calendarShiftColors.offDuty, onPress: () => router.push({ pathname: '/tutorial', params: { mode: 'replay' } }) },
+      { title: '업데이트 내역', description: '버전별로 달라진 내용을 확인해요', icon: 'history', colors: calendarShiftColors.training, onPress: () => router.push('/update-history' as Href) },
       { title: '베타 피드백', description: '불편한 점과 필요한 기능을 알려주세요', icon: 'comment-text-outline', colors: calendarShiftColors.training, onPress: () => router.push('/beta-feedback') },
     ] },
     { title: '데이터 관리', rows: [
       { title: '데이터 백업', description: '근무표와 일정을 파일로 저장합니다.', icon: 'export-variant', colors: calendarShiftColors.training, onPress: () => void handleBackup(), disabled: isProcessing },
       { title: '데이터 복원', description: '저장한 백업 파일에서 데이터를 복원합니다.', icon: 'import', colors: calendarShiftColors.training, onPress: () => void handleRestore(), disabled: isProcessing },
       { title: '모든 데이터 초기화', description: '근무 설정과 저장된 일정을 모두 삭제합니다.', icon: 'delete-outline', colors: calendarShiftColors.annualLeave, onPress: handleReset, disabled: isProcessing, destructive: true },
+    ] },
+    { title: '고객지원', rows: [
+      { title: '개인정보처리방침', description: '개인정보 처리와 이용자 권리를 확인해요', icon: 'shield-check-outline', colors: calendarShiftColors.training, onPress: () => void openSupportLink('privacy') },
+      { title: '문의하기', description: 'moduwork09@gmail.com', icon: 'email-outline', colors: calendarShiftColors.offDuty, onPress: () => void openSupportLink('contact') },
     ] },
   ];
 

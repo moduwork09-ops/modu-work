@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { AppText, Card, PrimaryButton, Screen } from '../../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../../src/constants';
+import { radius, spacing, useAppTheme } from '../../src/constants';
 import { defaultPattern } from '../../src/features/shift-settings/mockData';
 import { useShiftSchedule } from '../../src/features/shifts/ShiftScheduleContext';
 import { getShiftTypeById } from '../../src/features/shifts/shiftSchedule';
@@ -81,12 +81,12 @@ export default function ShiftAnchorScreen() {
             if (!day) return <View key={`blank-${index}`} style={styles.dateCell} />;
             const date = toLocalIsoDate(new Date(displayedMonth.year, displayedMonth.month - 1, day, 12));
             const isSelected = date === selectedDate;
-            return <Pressable key={date} onPress={() => setSelectedDate(date)} style={[styles.dateCell, isSelected && { backgroundColor: theme.primary }]}><AppText variant="caption" style={{ color: isSelected ? brandColors.white : theme.text, fontWeight: isSelected ? '700' : '400' }}>{day}</AppText></Pressable>;
+            return <Pressable key={date} onPress={() => setSelectedDate(date)} style={[styles.dateCell, isSelected && { backgroundColor: theme.primary }]}><AppText variant="caption" style={{ color: isSelected ? theme.onPrimary : theme.text, fontWeight: isSelected ? '700' : '400' }}>{day}</AppText></Pressable>;
           })}</View>
         </Card>
 
         <AppText style={styles.sectionTitle}>패턴 위치 선택</AppText>
-        <View style={styles.positionRow}>{pattern.map((id, index) => { const selected = index + 1 === patternPosition; const shift = getShiftTypeById(shiftTypes, id); return <Pressable key={`${id}-${index}`} onPress={() => setPatternPosition(index + 1)} style={[styles.positionButton, { borderColor: theme.border }, selected && { backgroundColor: theme.primary, borderColor: theme.primary }]}><AppText style={{ color: selected ? brandColors.white : theme.text, fontWeight: '700' }}>{index + 1}</AppText><AppText variant="caption" style={{ color: selected ? brandColors.white : theme.textSecondary }}>{shift.abbreviation}</AppText></Pressable>; })}</View>
+        <View style={styles.positionRow}>{pattern.map((id, index) => { const selected = index + 1 === patternPosition; const shift = getShiftTypeById(shiftTypes, id); return <Pressable key={`${id}-${index}`} onPress={() => setPatternPosition(index + 1)} style={[styles.positionButton, { borderColor: theme.border }, selected && { backgroundColor: theme.primary, borderColor: theme.primary }]}><AppText style={{ color: selected ? theme.onPrimary : theme.text, fontWeight: '700' }}>{index + 1}</AppText><AppText variant="caption" style={{ color: selected ? theme.onPrimary : theme.textSecondary }}>{shift.abbreviation}</AppText></Pressable>; })}</View>
 
         <Card style={[styles.anchorSummary, { borderColor: selectedShift.color }]}><AppText tone="secondary">{selectedDateObject.getMonth() + 1}월 {selectedDateObject.getDate()}일 기준 근무</AppText><View style={styles.summaryMain}><View style={[styles.summaryChip, { backgroundColor: selectedShift.color }]}><AppText variant="heading" style={{ color: selectedShift.textColor }}>{selectedShift.abbreviation}</AppText></View><AppText variant="heading">{selectedShift.name}</AppText></View></Card>
 

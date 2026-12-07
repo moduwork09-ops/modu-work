@@ -1,19 +1,36 @@
+import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { NotificationProvider } from '../src/features/notifications/NotificationProvider';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { useAppTheme } from '../src/constants';
+import { darkTheme, useAppTheme } from '../src/constants';
 import { AuthProvider } from '../src/features/auth/AuthContext';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { ShiftScheduleProvider, useShiftSchedule } from '../src/features/shifts/ShiftScheduleContext';
 import { TutorialProvider, useTutorial } from '../src/features/tutorial/TutorialContext';
 
+import { UpdateNoticeHost } from '../src/features/updates/UpdateNoticeHost';
+
+const navigationDarkTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: darkTheme.primary, background: darkTheme.background, card: darkTheme.surface,
+    text: darkTheme.text, border: darkTheme.border, notification: darkTheme.accent,
+  },
+};
+
 export default function RootLayout() {
+  const theme = useAppTheme();
   return (
-    <AuthProvider>
-      <SessionScopedScheduleProvider />
-    </AuthProvider>
+    <ThemeProvider value={theme.isDark ? navigationDarkTheme : DefaultTheme}>
+      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+      <AuthProvider>
+        <SessionScopedScheduleProvider />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
@@ -41,8 +58,12 @@ function RootNavigator() {
   }
 
   return (
-    <Stack initialRouteName="index" screenOptions={{ headerShown: false }}>
+    <>
+    <Stack initialRouteName="index" screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="reset-password" />
+      <Stack.Screen name="forgot-password" />
+      <Stack.Screen name="update-history" />
       <Stack.Protected guard={!session}>
         <Stack.Screen name="auth" />
         <Stack.Screen name="sign-in" />
@@ -50,6 +71,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={Boolean(session)}>
         <Stack.Screen name="account" />
+        <Stack.Screen name="delete-account" />
         <Stack.Screen name="entitlements" />
         <Stack.Screen name="tutorial" />
         <Stack.Screen name="beta-feedback" />
@@ -95,6 +117,8 @@ function RootNavigator() {
         <Stack.Screen name="together-shift-calendar" />
       </Stack.Protected>
     </Stack>
+    <UpdateNoticeHost ready={!session || hasCompletedSetup} />
+    </>
   );
 }
 

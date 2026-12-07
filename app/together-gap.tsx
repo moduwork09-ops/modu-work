@@ -4,7 +4,8 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText, Card, PrimaryButton, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { formatAvailabilityInterval, getTogetherAvailabilityStatusMessage, isCurrentTogetherAvailabilityRequest, type TogetherAvailabilityRequestIdentity } from '../src/features/together/commonAvailabilityPresentation';
 import { addLocalCalendarDays, formatLocalCalendarDate } from '../src/features/together/dayOffProjection';
@@ -34,8 +35,10 @@ function formatDuration(startMinute: number, endMinute: number): string {
 type LoadState = { kind: 'loading' } | { kind: 'loaded'; day: TogetherCommonAvailability } | { kind: 'error' };
 
 export default function TogetherGapScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const { session } = useAuth();
   const params = useLocalSearchParams<{ spaceId?: string | string[] }>();
   const spaceId = typeof params.spaceId === 'string' && isTogetherSpaceId(params.spaceId) ? params.spaceId : undefined;
@@ -115,7 +118,7 @@ export default function TogetherGapScreen() {
                 onPress={() => setSelectedDate(localDate)}
                 style={({ pressed }) => [
                   styles.dateItem,
-                  { backgroundColor: selected ? brandColors.coral : theme.surface, borderColor: selected ? brandColors.coral : theme.border },
+                  { backgroundColor: selected ? tones.accent : theme.surface, borderColor: selected ? tones.accent : theme.border },
                   pressed && styles.pressed,
                 ]}
               >
@@ -154,7 +157,7 @@ export default function TogetherGapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
   screen: {
     paddingBottom: 0,
     paddingTop: spacing.xs,
@@ -209,7 +212,7 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
   selectedDateText: {
-    color: brandColors.white,
+    color: tones.onAccent,
   },
   section: {
     gap: spacing.xs,
@@ -242,16 +245,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   intervalTime: {
-    color: brandColors.coral,
+    color: tones.accent,
     fontSize: 22,
     lineHeight: 28,
   },
   intervalDuration: {
-    color: brandColors.coral,
+    color: tones.accent,
     fontSize: 13,
     fontWeight: '700',
   },
   pressed: {
     opacity: 0.78,
   },
-});
+}));

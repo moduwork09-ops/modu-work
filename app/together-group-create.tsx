@@ -5,7 +5,8 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, PrimaryButton, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { MOCK_CURRENT_USER_ID } from '../src/features/together/fixtures';
 import { createDefaultSharePolicy } from '../src/features/together/sharePolicy';
 import { getSharePolicySummary, TOGETHER_SPACE_TYPE_OPTIONS } from '../src/features/together/sharePolicyPresentation';
@@ -14,8 +15,10 @@ import { MAX_TOGETHER_SPACE_NAME_LENGTH } from '../src/features/together/togethe
 import type { TogetherSpaceType } from '../src/features/together/types';
 
 export default function TogetherGroupCreateScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [selectedType, setSelectedType] = useState<TogetherSpaceType>();
@@ -51,7 +54,7 @@ export default function TogetherGroupCreateScreen() {
         </View>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.field}><AppText style={styles.label}>그룹 이름</AppText><TextInput accessibilityLabel="그룹 이름" maxLength={MAX_TOGETHER_SPACE_NAME_LENGTH} onChangeText={setName} placeholder="예) 우리 가족, A팀, 운동 모임" placeholderTextColor={theme.textSecondary} returnKeyType="done" style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]} value={name} /></View>
-          <View style={styles.field}><AppText style={styles.label}>그룹 유형</AppText><View style={styles.typeList}>{TOGETHER_SPACE_TYPE_OPTIONS.map((item) => { const selected = selectedType === item.type; return <Pressable key={item.type} accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={() => setSelectedType(item.type)} style={({ pressed }) => [styles.typeRow, { backgroundColor: selected ? '#FFF0E9' : theme.surface, borderColor: selected ? brandColors.coral : theme.border }, pressed && styles.pressed]}><View style={styles.typeText}><AppText style={styles.typeLabel}>{item.label}</AppText><AppText variant="caption" tone="secondary" style={styles.typeDescription}>{item.description}</AppText></View><MaterialCommunityIcons name={selected ? 'check-circle' : 'circle-outline'} color={selected ? brandColors.coral : theme.textSecondary} size={22} /></Pressable>; })}</View></View>
+          <View style={styles.field}><AppText style={styles.label}>그룹 유형</AppText><View style={styles.typeList}>{TOGETHER_SPACE_TYPE_OPTIONS.map((item) => { const selected = selectedType === item.type; return <Pressable key={item.type} accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={() => setSelectedType(item.type)} style={({ pressed }) => [styles.typeRow, { backgroundColor: selected ? tones.accentSurface : theme.surface, borderColor: selected ? tones.accent : theme.border }, pressed && styles.pressed]}><View style={styles.typeText}><AppText style={styles.typeLabel}>{item.label}</AppText><AppText variant="caption" tone="secondary" style={styles.typeDescription}>{item.description}</AppText></View><MaterialCommunityIcons name={selected ? 'check-circle' : 'circle-outline'} color={selected ? tones.accent : theme.textSecondary} size={22} /></Pressable>; })}</View></View>
           {previewPolicy && <View style={styles.presetInfo}><AppText style={styles.presetLabel}>기본 공유 설정</AppText><AppText variant="button" style={styles.presetSummary}>{getSharePolicySummary(previewPolicy)}</AppText><AppText variant="caption" tone="secondary">선택한 유형의 추천값이며, 그룹을 만든 뒤 항목별로 바꿀 수 있어요.</AppText></View>}
           <PrimaryButton disabled={isSubmitting} label={isSubmitting ? '그룹 만드는 중...' : '그룹 만들기'} onPress={() => void submit()} style={[styles.createButton, isSubmitting && styles.disabled]} />
         </ScrollView>
@@ -60,6 +63,6 @@ export default function TogetherGroupCreateScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { paddingBottom: 0, paddingTop: spacing.xs }, keyboardAvoiding: { flex: 1 }, header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 }, headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 }, headerTitle: { fontSize: 18, lineHeight: 24 }, content: { gap: spacing.lg, paddingTop: spacing.md }, field: { gap: spacing.xs }, label: { fontSize: 14, fontWeight: '700', lineHeight: 20 }, input: { borderRadius: radius.md, borderWidth: 1, fontSize: 15, minHeight: 48, paddingHorizontal: spacing.md }, typeList: { gap: spacing.xs }, typeRow: { alignItems: 'center', borderCurve: 'continuous', borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, minHeight: 66, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }, typeText: { flex: 1, gap: 1 }, typeLabel: { fontSize: 15, fontWeight: '700', lineHeight: 21 }, typeDescription: { fontSize: 12, lineHeight: 17 }, presetInfo: { backgroundColor: '#FFF0E9', borderColor: '#F5D8CC', borderRadius: radius.md, borderWidth: 1, gap: spacing.xxs, padding: spacing.md }, presetLabel: { color: brandColors.deepNavy, fontSize: 13, fontWeight: '700', lineHeight: 18 }, presetSummary: { color: brandColors.coral, fontSize: 16, lineHeight: 22 }, createButton: { backgroundColor: brandColors.coral }, disabled: { opacity: 0.55 }, pressed: { opacity: 0.76 },
-});
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
+  screen: { paddingBottom: 0, paddingTop: spacing.xs }, keyboardAvoiding: { flex: 1 }, header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 }, headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 }, headerTitle: { fontSize: 18, lineHeight: 24 }, content: { gap: spacing.lg, paddingTop: spacing.md }, field: { gap: spacing.xs }, label: { fontSize: 14, fontWeight: '700', lineHeight: 20 }, input: { borderRadius: radius.md, borderWidth: 1, fontSize: 15, minHeight: 48, paddingHorizontal: spacing.md }, typeList: { gap: spacing.xs }, typeRow: { alignItems: 'center', borderCurve: 'continuous', borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, minHeight: 66, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }, typeText: { flex: 1, gap: 1 }, typeLabel: { fontSize: 15, fontWeight: '700', lineHeight: 21 }, typeDescription: { fontSize: 12, lineHeight: 17 }, presetInfo: { backgroundColor: tones.accentSurface, borderColor: tones.accentBorder, borderRadius: radius.md, borderWidth: 1, gap: spacing.xxs, padding: spacing.md }, presetLabel: { color: tones.heading, fontSize: 13, fontWeight: '700', lineHeight: 18 }, presetSummary: { color: tones.accent, fontSize: 16, lineHeight: 22 }, createButton: { backgroundColor: tones.accent }, disabled: { opacity: 0.55 }, pressed: { opacity: 0.76 },
+}));

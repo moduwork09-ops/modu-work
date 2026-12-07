@@ -5,7 +5,8 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, PrimaryButton, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { TOGETHER_SPACE_TYPE_OPTIONS } from '../src/features/together/sharePolicyPresentation';
 import {
@@ -20,9 +21,11 @@ import type { TogetherSpaceType } from '../src/features/together/types';
 type ScreenState = 'loading' | 'ready' | 'forbidden' | 'error';
 
 export default function TogetherGroupEditScreen() {
+  const styles = useStyles();
   const params = useLocalSearchParams<{ spaceId?: string | string[] }>();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const rawSpaceId = params.spaceId;
@@ -126,9 +129,9 @@ export default function TogetherGroupEditScreen() {
                 {TOGETHER_SPACE_TYPE_OPTIONS.map((item) => {
                   const selected = item.type === type;
                   return (
-                    <Pressable key={item.type} accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={() => setType(item.type)} style={({ pressed }) => [styles.typeRow, { backgroundColor: selected ? '#FFF0E9' : theme.surface, borderColor: selected ? brandColors.coral : theme.border }, pressed && styles.pressed]}>
+                    <Pressable key={item.type} accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={() => setType(item.type)} style={({ pressed }) => [styles.typeRow, { backgroundColor: selected ? tones.accentSurface : theme.surface, borderColor: selected ? tones.accent : theme.border }, pressed && styles.pressed]}>
                       <View style={styles.typeText}><AppText style={styles.typeLabel}>{item.label}</AppText><AppText variant="caption" tone="secondary" style={styles.typeDescription}>{item.description}</AppText></View>
-                      <MaterialCommunityIcons name={selected ? 'check-circle' : 'circle-outline'} color={selected ? brandColors.coral : theme.textSecondary} size={22} />
+                      <MaterialCommunityIcons name={selected ? 'check-circle' : 'circle-outline'} color={selected ? tones.accent : theme.textSecondary} size={22} />
                     </Pressable>
                   );
                 })}
@@ -142,7 +145,7 @@ export default function TogetherGroupEditScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   keyboardAvoiding: { flex: 1 },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
@@ -157,8 +160,8 @@ const styles = StyleSheet.create({
   typeText: { flex: 1, gap: 1 },
   typeLabel: { fontSize: 15, fontWeight: '700', lineHeight: 21 },
   typeDescription: { fontSize: 12, lineHeight: 17 },
-  saveButton: { backgroundColor: brandColors.coral },
+  saveButton: { backgroundColor: tones.accent },
   disabled: { opacity: 0.55 },
   state: { alignItems: 'center', flex: 1, justifyContent: 'center' },
   pressed: { opacity: 0.76 },
-});
+}));

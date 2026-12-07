@@ -1,3 +1,4 @@
+import { getCalendarPalette } from '../../src/constants/calendarPalette';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -36,6 +37,8 @@ function getLocalCalendarDate(date: Date) {
 
 export default function HomeScreen() {
   const theme = useAppTheme();
+  const palette = getCalendarPalette(theme);
+  const gapText = theme.isDark ? palette.gap : theme.accent;
   const router = useRouter();
   const schedule = useShiftSchedule();
 
@@ -150,7 +153,7 @@ export default function HomeScreen() {
           {todayLabel}
         </AppText>
 
-        <View style={[styles.shiftCard, { backgroundColor: brandColors.deepNavy }]}>
+        <View style={[styles.shiftCard, { backgroundColor: theme.isDark ? theme.surfaceRaised : brandColors.deepNavy }]}>
           <AppText variant="caption" style={styles.shiftOverline}>
             오늘의 근무
           </AppText>
@@ -166,14 +169,14 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <AppText variant="heading">오늘의 틈</AppText>
           <Card style={[styles.gapCard, { borderColor: theme.accent }]}>
-            <View style={[styles.totalGapBox, { borderColor: theme.accent }]}>
+            <View style={[styles.totalGapBox, { backgroundColor: palette.homeGap, borderColor: theme.accent }]}>
               <View style={styles.totalGapLeft}>
-                <MaterialCommunityIcons name="clock-outline" size={18} color={theme.accent} />
-                <AppText variant="caption" style={[styles.totalGapLabel, { color: theme.accent }]}>
+                <MaterialCommunityIcons name="clock-outline" size={18} color={gapText} />
+                <AppText variant="caption" style={[styles.totalGapLabel, { color: gapText }]}>
                   총 틈 시간
                 </AppText>
               </View>
-              <AppText style={[styles.totalGapValue, { color: theme.accent }]}>
+              <AppText style={[styles.totalGapValue, { color: gapText }]}>
                 {formatGapDuration(todayGapResult.totalGapMinutes)}
               </AppText>
             </View>
@@ -357,7 +360,6 @@ const styles = StyleSheet.create({
   },
   totalGapBox: {
     alignItems: 'center',
-    backgroundColor: '#FFF1EC',
     borderRadius: radius.lg,
     borderWidth: 1,
     flexDirection: 'row',

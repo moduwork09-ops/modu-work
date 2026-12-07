@@ -21,9 +21,12 @@ export const supabaseConfigStatus = {
   hasPublishableKey: Boolean(supabasePublishableKey),
 };
 
+export const SUPABASE_AUTH_STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
     storage: AsyncStorage,
+    storageKey: SUPABASE_AUTH_STORAGE_KEY,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,

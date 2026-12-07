@@ -5,7 +5,8 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { DatePickerSheet, formatReadableDate, TimePickerSheet } from '../src/features/events/EventPickerSheets';
 import { createSharedEventCalendarItem } from '../src/features/together/sharedEventCalendarPresentation';
@@ -13,11 +14,12 @@ import type { SharedEvent } from '../src/features/together/sharedEventContract';
 import { createSharedEventIsoRange } from '../src/features/together/sharedEventDateTime';
 import { deleteSharedEvent, getSharedEvent, getTogetherMembers, getTogetherSpace, isTogetherSpaceId, updateSharedEvent } from '../src/features/together/togetherServerData';
 
-type LoadedDetail = { event: SharedEvent; spaceName: string; creatorName: string };
+type LoadedDetail = { event: SharedEvent; spaceName: string; creatorName: string; isActiveOwner: boolean };
 type DetailState = { status: 'loading' | 'missing' | 'error' } | { status: 'ready'; ownerId: string; detail: LoadedDetail };
 type Picker = 'date' | 'start' | 'end' | null;
 
 export default function TogetherEventDetailScreen() {
+  const styles = useStyles();
   const { eventId, spaceId } = useLocalSearchParams<{ eventId?: string; spaceId?: string }>();
   const router = useRouter();
   const theme = useAppTheme();
@@ -60,7 +62,8 @@ export default function TogetherEventDetailScreen() {
       setState({ status: 'ready', ownerId, detail: {
         event,
         spaceName: space.name,
-        creatorName: event.createdBy === ownerId ? '나' : creator?.displayName || '이전 멤버',
+        isActiveOwner: members.some(member => member.userId === ownerId && member.role === 'owner' && member.status === 'active'),
+        creatorName: event.createdBy === null ? '탈퇴한 멤버' : event.createdBy === ownerId ? '나' : creator?.displayName || '이전 멤버',
       } });
     }).catch(() => {
       if (active && request === requestRef.current && ownerId === ownerRef.current) setState({ status: 'error' });
@@ -70,7 +73,7 @@ export default function TogetherEventDetailScreen() {
 
   const detail = state.status === 'ready' && state.ownerId === ownerId ? state.detail : null;
   const event = detail?.event;
-  const canManage = !!event && event.createdBy === ownerId;
+  const canManage = !!event && (event.createdBy === null ? detail?.isActiveOwner === true : event.createdBy === ownerId);
   const eventDisplay = event ? createSharedEventCalendarItem(event, timezone) : null;
 
   const beginEdit = () => {
@@ -174,7 +177,7 @@ export default function TogetherEventDetailScreen() {
               <AppText variant="button" style={styles.deleteText}>삭제</AppText>
             </Pressable>
           </View> : null}
-          {!canManage ? <AppText tone="secondary">작성자만 이 일정을 수정하거나 삭제할 수 있어요.</AppText> : null}
+          {!canManage ? <AppText tone="secondary">{event?.createdBy === null ? '그룹 소유자만 이 일정을 수정하거나 삭제할 수 있어요.' : '작성자만 이 일정을 수정하거나 삭제할 수 있어요.'}</AppText> : null}
           {canManage && editing ? <Card style={styles.editor}>
             <AppText variant="heading">공동 일정 수정</AppText>
             <AppText style={styles.label}>날짜</AppText>
@@ -203,7 +206,7 @@ export default function TogetherEventDetailScreen() {
   </Screen>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles((tones, theme) => StyleSheet.create({
   screen: { paddingTop: spacing.xs, paddingBottom: 0 },
   flex: { flex: 1 },
   content: { gap: spacing.md },
@@ -211,19 +214,19 @@ const styles = StyleSheet.create({
   back: { alignItems: 'center', justifyContent: 'center', width: 36, height: 36 },
   headerTitle: { fontSize: 18 },
   stateCard: { gap: spacing.sm, padding: spacing.lg },
-  summary: { backgroundColor: '#FFF1EA', borderColor: '#F5D8CC', gap: spacing.xs, padding: spacing.md },
-  title: { color: brandColors.deepNavy, fontSize: 21 },
-  time: { color: brandColors.coral, fontSize: 20, fontWeight: '700' },
+  summary: { backgroundColor: tones.highlightSurface, borderColor: tones.accentBorder, gap: spacing.xs, padding: spacing.md },
+  title: { color: tones.heading, fontSize: 21 },
+  time: { color: tones.accent, fontSize: 20, fontWeight: '700' },
   info: { gap: spacing.xs, padding: spacing.md },
   label: { fontSize: 13, fontWeight: '700', marginTop: spacing.xs },
   actions: { flexDirection: 'row', gap: spacing.xs },
   action: { alignItems: 'center', borderRadius: radius.md, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 46 },
-  destructive: { backgroundColor: '#FFF0ED', borderColor: '#F4D0C9' },
-  deleteText: { color: '#B94638' },
+  destructive: { backgroundColor: tones.destructiveSurface, borderColor: tones.destructiveBorder },
+  deleteText: { color: tones.destructiveText },
   editor: { gap: spacing.xs, padding: spacing.md },
   field: { borderRadius: radius.md, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
   timeFields: { flexDirection: 'row', gap: spacing.xs },
   half: { flex: 1 },
   memoInput: { minHeight: 90, paddingVertical: spacing.xs },
-  saveText: { color: '#FFFFFF', fontWeight: '700' },
-});
+  saveText: { color: theme.onPrimary, fontWeight: '700' },
+}));

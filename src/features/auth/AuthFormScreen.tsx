@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useRouter } from 'expo-router';
+import { openSupportLink } from '../support/supportLinks';
+import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, PrimaryButton, Screen } from '../../components';
+import { AppText, PrimaryButton, Screen, ThemedTextInput as TextInput } from '../../components';
 import { radius, spacing, useAppTheme } from '../../constants';
 import { getAuthErrorMessage, logAuthError } from './authError';
 import { useAuth } from './AuthContext';
@@ -83,6 +84,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
           <View style={styles.form}>
             <AuthField autoCapitalize="none" autoComplete="email" keyboardType="email-address" label="이메일" onChangeText={setEmail} returnKeyType="next" value={email} />
             <PasswordField label="비밀번호" onChangeText={setPassword} onToggle={() => setIsPasswordVisible((value) => !value)} returnKeyType={isSignUp ? 'next' : 'done'} value={password} visible={isPasswordVisible} />
+            {!isSignUp ? <Pressable accessibilityRole="button" onPress={() => router.push('/forgot-password' as Href)} style={{ alignSelf: 'flex-end', paddingVertical: spacing.xs }}><AppText variant="caption" style={{ color: theme.primary }}>비밀번호 찾기</AppText></Pressable> : null}
             {isSignUp ? <PasswordField label="비밀번호 확인" onChangeText={setPasswordConfirm} onToggle={() => setIsConfirmVisible((value) => !value)} returnKeyType="done" value={passwordConfirm} visible={isConfirmVisible} /> : null}
             {errorMessage ? <AppText accessibilityRole="alert" selectable style={[styles.error, { color: theme.accent }]}>{errorMessage}</AppText> : null}
             <PrimaryButton disabled={isSubmitting} label={isSubmitting ? (isSignUp ? '가입 중...' : '로그인 중...') : title} onPress={() => void submit()} style={isSubmitting ? styles.disabled : undefined} />
@@ -93,6 +95,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
               <AppText variant="button" style={{ color: theme.primary }}>{isSignUp ? '로그인' : '회원가입'}</AppText>
             </Pressable>
           </View>
+          <Pressable accessibilityRole="link" onPress={() => void openSupportLink('privacy')} style={{ alignSelf: 'center', paddingVertical: spacing.sm }}><AppText variant="caption" tone="secondary">개인정보처리방침</AppText></Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

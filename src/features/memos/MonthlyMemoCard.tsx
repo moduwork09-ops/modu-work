@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppText, Card, PrimaryButton } from '../../components';
+import { AppText, Card, PrimaryButton, ThemedTextInput } from '../../components';
 import { useFocusedInputScroll } from '../../components/useFocusedInputScroll';
 import { radius, spacing, useAppTheme } from '../../constants';
 import { useShiftSchedule } from '../shifts/ShiftScheduleContext';
@@ -36,10 +36,10 @@ export function MonthlyMemoCard({ month }: { month: string }) {
       <Card><View style={styles.heading}><AppText style={styles.bold}>이번 달 메모</AppText><AppText style={{ color: theme.primary }}>편집</AppText></View><AppText numberOfLines={3} tone={memo ? 'primary' : 'secondary'} style={styles.preview}>{monthlyMemosReady ? memo?.text ?? '이번 달 메모 남기기' : '월간 메모를 불러오지 못했어요. 화면을 다시 열어 주세요.'}</AppText></Card>
     </Pressable>
     <Modal transparent animationType="slide" visible={visible} onRequestClose={close}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, theme.isDark && { backgroundColor: theme.scrim }]}>
         <View style={[styles.sheet, { backgroundColor: theme.surface, paddingBottom: spacing.lg + insets.bottom }]}>
           <View style={styles.heading}><AppText variant="heading">{month} 월간 메모</AppText><Pressable accessibilityRole="button" accessibilityLabel="월간 메모 닫기" disabled={saving} onPress={close} hitSlop={8}><AppText>닫기</AppText></Pressable></View>
-          <ScrollView ref={keyboardScroll.scrollRef} onScroll={keyboardScroll.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" style={styles.editorScroll}><TextInput accessibilityLabel="월간 메모 내용" multiline autoFocus onFocus={keyboardScroll.onInputFocus} textAlignVertical="top" maxLength={MONTHLY_MEMO_MAX_LENGTH} editable={!saving} value={draft} onChangeText={setDraft} placeholder="이번 달에 기억할 일을 자유롭게 적어 주세요." placeholderTextColor={theme.textSecondary} style={[styles.input, { color: theme.text, borderColor: theme.border }]} /></ScrollView>
+          <ScrollView ref={keyboardScroll.scrollRef} onScroll={keyboardScroll.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" style={styles.editorScroll}><ThemedTextInput accessibilityLabel="월간 메모 내용" multiline autoFocus onFocus={keyboardScroll.onInputFocus} textAlignVertical="top" maxLength={MONTHLY_MEMO_MAX_LENGTH} editable={!saving} value={draft} onChangeText={setDraft} placeholder="이번 달에 기억할 일을 자유롭게 적어 주세요." placeholderTextColor={theme.textSecondary} style={[styles.input, { color: theme.text, borderColor: theme.border }]} /></ScrollView>
           <AppText variant="caption" tone="secondary">{draft.length}/{MONTHLY_MEMO_MAX_LENGTH} · 내용을 비우고 저장하면 삭제돼요.</AppText>
           <PrimaryButton label={saving ? '저장 중...' : '저장'} disabled={saving} onPress={() => void save()} />
         </View>

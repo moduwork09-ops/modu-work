@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 
 const OPTIONS = [
   { title: '새 함께 그룹 만들기', description: '가족, 동료, 친구와 함께할 공간을 만들어요.', icon: 'account-group-outline' as const, route: '/together-group-create' as const },
@@ -12,8 +13,10 @@ const OPTIONS = [
 ];
 
 export default function TogetherAddScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const insets = useSafeAreaInsets();
 
   return (
@@ -34,7 +37,7 @@ export default function TogetherAddScreen() {
           {OPTIONS.map((option) => (
             <Pressable key={option.title} accessibilityRole="button" onPress={() => router.push(option.route)} style={({ pressed }) => pressed && styles.pressed}>
               <Card style={styles.optionCard}>
-                <View style={styles.optionIcon}><MaterialCommunityIcons name={option.icon} color={brandColors.coral} size={28} /></View>
+                <View style={styles.optionIcon}><MaterialCommunityIcons name={option.icon} color={tones.accent} size={28} /></View>
                 <View style={styles.optionText}>
                   <AppText variant="button" style={styles.optionTitle}>{option.title}</AppText>
                   <AppText variant="caption" tone="secondary">{option.description}</AppText>
@@ -45,7 +48,7 @@ export default function TogetherAddScreen() {
           ))}
         </View>
         <View style={styles.privacyNote}>
-          <MaterialCommunityIcons name="shield-lock-outline" color={brandColors.deepNavy} size={20} />
+          <MaterialCommunityIcons name="shield-lock-outline" color={tones.heading} size={20} />
           <AppText variant="caption" style={styles.privacyText}>그룹에 참여해도 내 정보가 자동으로 모두 공개되지는 않아요.</AppText>
         </View>
       </ScrollView>
@@ -53,6 +56,6 @@ export default function TogetherAddScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { paddingBottom: 0, paddingTop: spacing.xs }, header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 }, headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 }, headerTitle: { fontSize: 18, lineHeight: 24 }, content: { gap: spacing.lg, paddingTop: spacing.lg }, intro: { gap: spacing.xs }, introTitle: { fontSize: 22, lineHeight: 29 }, optionList: { gap: spacing.sm }, optionCard: { alignItems: 'center', borderCurve: 'continuous', flexDirection: 'row', gap: spacing.md, minHeight: 112, padding: spacing.md }, optionIcon: { alignItems: 'center', backgroundColor: '#FFF0E9', borderRadius: radius.lg, height: 52, justifyContent: 'center', width: 52 }, optionText: { flex: 1, gap: spacing.xxs }, optionTitle: { fontSize: 16, lineHeight: 22 }, privacyNote: { alignItems: 'center', backgroundColor: '#EEF1F3', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md }, privacyText: { color: brandColors.deepNavy, flex: 1, fontSize: 13, lineHeight: 19 }, pressed: { opacity: 0.76 },
-});
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
+  screen: { paddingBottom: 0, paddingTop: spacing.xs }, header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 }, headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 }, headerTitle: { fontSize: 18, lineHeight: 24 }, content: { gap: spacing.lg, paddingTop: spacing.lg }, intro: { gap: spacing.xs }, introTitle: { fontSize: 22, lineHeight: 29 }, optionList: { gap: spacing.sm }, optionCard: { alignItems: 'center', borderCurve: 'continuous', flexDirection: 'row', gap: spacing.md, minHeight: 112, padding: spacing.md }, optionIcon: { alignItems: 'center', backgroundColor: tones.accentSurface, borderRadius: radius.lg, height: 52, justifyContent: 'center', width: 52 }, optionText: { flex: 1, gap: spacing.xxs }, optionTitle: { fontSize: 16, lineHeight: 22 }, privacyNote: { alignItems: 'center', backgroundColor: tones.neutralSurface, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md }, privacyText: { color: tones.heading, flex: 1, fontSize: 13, lineHeight: 19 }, pressed: { opacity: 0.76 },
+}));

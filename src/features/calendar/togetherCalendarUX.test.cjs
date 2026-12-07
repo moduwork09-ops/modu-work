@@ -26,7 +26,7 @@ const descendants = n => n == null ? [] : Array.isArray(n) ? n.flatMap(descendan
 async function run() {
   const pushes = [], router = { push: route => pushes.push(JSON.parse(JSON.stringify(route))) };
   const together = 'app/(tabs)/together.tsx';
-  const Card = value(together, 'TodayAvailabilityCard', { ...availability, styles: {}, brandColors: {}, Card: 'Card', AppText: 'Text', Pressable: 'Pressable', View: 'View', MaterialCommunityIcons: 'Icon', PendingCard: 'Pending' });
+  const Card = value(together, 'TodayAvailabilityCard', { ...availability, useStyles: () => ({}), useAppTheme: () => ({}), getTogetherColors: () => ({}), Card: 'Card', AppText: 'Text', Pressable: 'Pressable', View: 'View', MaterialCommunityIcons: 'Icon', PendingCard: 'Pending' });
   const navLock = { current: false }, selectedSpaceIdRef = { current: 'space-A' };
   const identity = { current: { spaceId: 'space-A', localDate: '2026-09-07', userId: 'A' } };
   const gapContext = { router, selectedSpace: { id: 'space-A' }, selectedSpaceIdRef, appointmentNavigationRef: navLock,
@@ -74,7 +74,7 @@ async function run() {
     assert.equal(preview.remainingCount, Math.max(count - 4, 0), 'overflow count remains exact');
     assert.equal(preview.visible[0].text, longTitle, 'long title survives selection without mutation');
   }
-  assert.match(calendarUi, /cellVisualState === 'selected'.*CALENDAR_SELECTION_BACKGROUND/, 'selection tint remains on the cell');
+  assert.match(calendarUi, /cellVisualState === 'selected'.*palette\.selected/, 'selection tint remains on the cell');
   assert.match(calendarUi, /holiday \? <AppText numberOfLines=\{1\} ellipsizeMode="tail".*holidayName/, 'holiday stays in the date header');
   const editorTitle = value(calendar, 'getPersonalEventEditorTitle');
   assert.equal(editorTitle(null), '개인 일정 추가');

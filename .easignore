@@ -9,6 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
+# Keep local Git history out of EAS source archives.
+/.git
+
 # Native
 .kotlin/
 *.orig.*

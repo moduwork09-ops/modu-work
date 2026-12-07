@@ -4,7 +4,8 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText, Card, PrimaryButton, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { selectActiveSharedEventSpaces } from '../src/features/together/sharedEventSpaceSelection';
 import { getTravelDestinationImageSource } from '../src/features/together/travelDestinationImages';
@@ -46,15 +47,18 @@ function localTime(iso: string, timezoneName: string): string {
 }
 
 function InfoCell({ icon, label, value }: { icon: 'airplane' | 'home-outline' | 'weather-night'; label: string; value: string }) {
+  const styles = useStyles();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   return <View style={[styles.infoCell, { backgroundColor: theme.background }]}>
-    <MaterialCommunityIcons name={icon} color={brandColors.coral} size={17} />
+    <MaterialCommunityIcons name={icon} color={tones.accent} size={17} />
     <AppText variant="caption" style={styles.infoValue}>{value}</AppText>
     <AppText variant="caption" tone="secondary" style={styles.infoLabel}>{label}</AppText>
   </View>;
 }
 
 function DestinationImage({ destinationId, hero }: { destinationId: string; hero: boolean }) {
+  const styles = useStyles();
   const theme = useAppTheme();
   const [failed, setFailed] = useState(false);
   const imageSource = getTravelDestinationImageSource(destinationId);
@@ -66,8 +70,10 @@ function DestinationImage({ destinationId, hero }: { destinationId: string; hero
 }
 
 export default function TogetherTravelDestinationsScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const { session } = useAuth();
   const params = useLocalSearchParams<RouteParams>();
   const candidate = useMemo(() => parseCandidateParam(params.candidate), [params.candidate]);
@@ -143,7 +149,7 @@ export default function TogetherTravelDestinationsScreen() {
           </View>
         </Card>
         <View style={styles.noteCard}>
-          <MaterialCommunityIcons name="information-outline" color={brandColors.coral} size={20} />
+          <MaterialCommunityIcons name="information-outline" color={tones.accent} size={20} />
           <View style={styles.noteCopy}>
             <AppText variant="caption" style={styles.noteTitle}>이 시간에 다녀오기 좋은 여행지를 추천했어요</AppText>
             <AppText variant="caption" tone="secondary">비행시간과 체류시간은 계획용 예상값이에요. 실제 항공편은 확인해 주세요.</AppText>
@@ -160,7 +166,7 @@ export default function TogetherTravelDestinationsScreen() {
         {styleOpen ? <View style={styles.styleChoices}>{TRAVEL_STYLES.map((item) => (
           <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: style === item.id }}
             onPress={() => { setStyle(item.id); setStyleOpen(false); }}
-            style={[styles.styleChoice, { borderColor: style === item.id ? brandColors.coral : theme.border }, style === item.id && styles.styleChoiceSelected]}>
+            style={[styles.styleChoice, { borderColor: style === item.id ? tones.accent : theme.border }, style === item.id && styles.styleChoiceSelected]}>
             <AppText variant="caption" style={style === item.id ? styles.selectedText : undefined}>{item.label}</AppText>
           </Pressable>
         ))}</View> : null}
@@ -169,7 +175,7 @@ export default function TogetherTravelDestinationsScreen() {
           <AppText variant="caption" tone="secondary">여행 스타일을 바꾸거나 다른 기간을 선택해보세요.</AppText>
         </Card> : null}
         {recommendations.map((destination, index) => (
-          <Card key={destination.id} style={[styles.destinationCard, { borderColor: index === 0 ? brandColors.coral : theme.border }]}>
+          <Card key={destination.id} style={[styles.destinationCard, { borderColor: index === 0 ? tones.accent : theme.border }]}>
             {index === 0 ? <DestinationImage destinationId={destination.id} hero /> : null}
             <View style={styles.destinationHeader}>
               {index === 0 ? null : <DestinationImage destinationId={destination.id} hero={false} />}
@@ -186,7 +192,7 @@ export default function TogetherTravelDestinationsScreen() {
                 <InfoCell icon="weather-night" label="귀가 후 여유" value={formatTravelMinutes(destination.returnBufferMinutes)} />
               </View>
               <AppText variant="caption" tone="secondary">{destination.reason}</AppText>
-              <PrimaryButton label={`${destination.city} 여행으로 저장`} onPress={() => save(destination)} style={{ backgroundColor: brandColors.coral }} />
+              <PrimaryButton label={`${destination.city} 여행으로 저장`} onPress={() => save(destination)} style={{ backgroundColor: tones.accent }} />
             </> : <>
               <AppText variant="caption" tone="secondary">
                 편도 {formatTravelMinutes(destination.flightMinutes)} · 현지 체류 약 {formatTravelMinutes(destination.stayMinutes)}
@@ -194,7 +200,7 @@ export default function TogetherTravelDestinationsScreen() {
               <AppText variant="caption" tone="secondary">귀가 후 여유 {formatTravelMinutes(destination.returnBufferMinutes)}</AppText>
               <Pressable accessibilityRole="button" onPress={() => save(destination)} style={styles.compactSave}>
                 <AppText variant="caption" style={styles.compactSaveText}>{destination.city} 여행으로 저장</AppText>
-                <MaterialCommunityIcons name="chevron-right" color={brandColors.coral} size={19} />
+                <MaterialCommunityIcons name="chevron-right" color={tones.accent} size={19} />
               </Pressable>
             </>}
           </Card>
@@ -204,7 +210,7 @@ export default function TogetherTravelDestinationsScreen() {
   </Screen>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
   back: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
@@ -217,15 +223,15 @@ const styles = StyleSheet.create({
   infoCell: { alignItems: 'flex-start', borderRadius: radius.md, flex: 1, gap: spacing.xxs, minWidth: 0, padding: spacing.xs },
   infoValue: { fontSize: 12, fontWeight: '700', lineHeight: 17 },
   infoLabel: { fontSize: 11, lineHeight: 15 },
-  noteCard: { backgroundColor: '#FFF1EA', borderColor: '#F5D8CC', borderRadius: radius.lg, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
+  noteCard: { backgroundColor: tones.highlightSurface, borderColor: tones.accentBorder, borderRadius: radius.lg, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
   noteCopy: { flex: 1, gap: spacing.xxs },
   noteTitle: { fontWeight: '700' },
   sectionHeader: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'space-between' },
   styleControl: { alignItems: 'center', borderRadius: radius.xxl, borderWidth: 1, flexDirection: 'row', gap: spacing.xxs, minHeight: 44, paddingHorizontal: spacing.sm },
   styleChoices: { flexDirection: 'row', gap: spacing.xs },
   styleChoice: { alignItems: 'center', borderRadius: radius.md, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: spacing.xs },
-  styleChoiceSelected: { backgroundColor: '#FFF1EA' },
-  selectedText: { color: '#A84D37', fontWeight: '700' },
+  styleChoiceSelected: { backgroundColor: tones.highlightSurface },
+  selectedText: { color: tones.accentText, fontWeight: '700' },
   destinationCard: { gap: spacing.sm },
   destinationHeader: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
   heroImageFrame: { alignItems: 'center', aspectRatio: 16 / 9, borderRadius: radius.md, justifyContent: 'center', overflow: 'hidden', width: '100%' },
@@ -233,9 +239,9 @@ const styles = StyleSheet.create({
   destinationImage: { height: '100%', width: '100%' },
   cityCopy: { flex: 1, minWidth: 0 },
   cityName: { fontSize: 20, lineHeight: 26 },
-  gradeBadge: { backgroundColor: '#FFF1EA', borderRadius: radius.xxl, paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs },
-  gradeText: { color: '#A84D37', fontSize: 11, fontWeight: '700' },
+  gradeBadge: { backgroundColor: tones.highlightSurface, borderRadius: radius.xxl, paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs },
+  gradeText: { color: tones.accentText, fontSize: 11, fontWeight: '700' },
   metricsRow: { flexDirection: 'row', gap: spacing.xs },
   compactSave: { alignItems: 'center', flexDirection: 'row', justifyContent: 'flex-end', minHeight: 44 },
-  compactSaveText: { color: brandColors.coral, fontWeight: '700' },
-});
+  compactSaveText: { color: tones.accent, fontWeight: '700' },
+}));

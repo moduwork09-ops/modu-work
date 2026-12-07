@@ -1,3 +1,5 @@
+import { ShiftBadgeOutline } from '../../src/features/shifts/ShiftBadgeOutline';
+import { getCalendarPalette, getShiftLabelColor } from '../../src/constants/calendarPalette';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -17,10 +19,6 @@ import { createSharedEventCalendarItems, type SharedEventCalendarItem } from '..
 import { getTogetherSpaces, listSharedEvents } from '../../src/features/together/togetherServerData';
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
-const SHARED_ACCENT = '#4C7A65';
-const PERSONAL_ACCENT = '#466B8D';
-const MEMO_ACCENT = '#82689A';
-const GAP_ACCENT = '#AD644F';
 function localToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function dateLabel(date: string) { const [y, m, d] = date.split('-').map(Number); return `${m}월 ${d}일 (${weekdays[new Date(y, m - 1, d, 12).getDay()]})`; }
 
@@ -30,6 +28,7 @@ export default function DailyPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
+  const palette = getCalendarPalette(theme);
   const { session } = useAuth();
   const owner = session?.user.id;
   const ownerRef = useRef(owner); ownerRef.current = owner;
@@ -65,16 +64,16 @@ export default function DailyPage() {
   const previousShift = getShiftForDate(previousDate, schedule);
   const tomorrowShift = getShiftForDate(tomorrow, schedule);
   const availableShared = sharedOwner === owner ? sharedEvents : [];
-  const items = buildDailyItems({ date, shift, previousShift, memos: schedule.dateMemos[date] ?? [], personalEvents: schedule.personalEvents, sharedEvents: availableShared, sharedColor: SHARED_ACCENT });
-  const tomorrowItems = buildDailyItems({ date: tomorrow, shift: tomorrowShift, previousShift: shift, memos: schedule.dateMemos[tomorrow] ?? [], personalEvents: schedule.personalEvents, sharedEvents: availableShared, sharedColor: SHARED_ACCENT });
+  const items = buildDailyItems({ date, shift, previousShift, memos: schedule.dateMemos[date] ?? [], personalEvents: schedule.personalEvents, sharedEvents: availableShared, sharedColor: palette.shared });
+  const tomorrowItems = buildDailyItems({ date: tomorrow, shift: tomorrowShift, previousShift: shift, memos: schedule.dateMemos[tomorrow] ?? [], personalEvents: schedule.personalEvents, sharedEvents: availableShared, sharedColor: palette.shared });
   const gaps = calculateDailyGaps({ date, shifts: [previousDate, date].map(day => { const s = getShiftForDate(day, schedule); return { date: day, kind: s.kind, startTime: s.startTime, endTime: s.endTime }; }), personalEvents: createMemoBusyEvents(schedule.dateMemos, schedule.personalEvents) });
   const holiday = getKoreanHoliday(date);
   const hasSchedule = shift.id !== NO_ACTIVE_SCHEDULE_SHIFT_TYPE.id;
   const summaries = [
-    { label: '오늘 일정', value: `${items.personalCount}개`, icon: 'calendar-outline' as const, tint: '#EAF2FA', accent: PERSONAL_ACCENT },
-    { label: '함께하는 일정', value: `${items.sharedCount}개`, icon: 'account-multiple-outline' as const, tint: '#EDF4ED', accent: SHARED_ACCENT },
-    { label: '메모', value: `${items.memos.length}개`, icon: 'note-text-outline' as const, tint: '#F2EDF7', accent: MEMO_ACCENT },
-    { label: '오늘의 틈', value: formatGapDuration(gaps.totalGapMinutes), icon: 'clock-outline' as const, tint: '#FCEEE8', accent: GAP_ACCENT },
+    { label: '오늘 일정', value: `${items.personalCount}개`, icon: 'calendar-outline' as const, tint: palette.personalTint, accent: palette.personal },
+    { label: '함께하는 일정', value: `${items.sharedCount}개`, icon: 'account-multiple-outline' as const, tint: palette.sharedTint, accent: palette.shared },
+    { label: '메모', value: `${items.memos.length}개`, icon: 'note-text-outline' as const, tint: palette.memoTint, accent: palette.memo },
+    { label: '오늘의 틈', value: formatGapDuration(gaps.totalGapMinutes), icon: 'clock-outline' as const, tint: palette.gapTint, accent: palette.gap },
   ];
 
   const openCalendarEditor = (action: 'choose' | 'memo' | 'editMemo', memoId?: string) => router.push({ pathname: '/(tabs)/calendar', params: { notificationDate: date, notificationOpenId: String(Date.now()), dailyAction: action, ...(memoId ? { dailyMemoId: memoId } : {}) } });
@@ -107,41 +106,42 @@ export default function DailyPage() {
 
     <View style={[styles.workCard, { backgroundColor: `${shift.color}24`, borderColor: `${shift.color}68` }]}>
       <View style={styles.workHeader}><AppText style={styles.workHeading}>오늘의 근무</AppText><View style={[styles.workIcon, { backgroundColor: theme.surface }]}><MaterialCommunityIcons name={!hasSchedule ? 'calendar-blank-outline' : shift.kind === 'rest' ? 'coffee-outline' : 'briefcase-clock-outline'} size={22} color={theme.primary} /></View></View>
-      <View style={styles.workRow}><View style={[styles.shiftBadge, { backgroundColor: shift.color }]}><AppText style={{ color: shift.textColor, fontWeight: '700' }}>{hasSchedule ? shift.name : '근무 없음'}</AppText></View>{hasSchedule && shift.kind === 'work' && shift.startTime && shift.endTime ? <AppText style={[styles.workTime, { color: theme.primary }]}>{shift.startTime} ~ {shift.endTime < shift.startTime ? `다음날 ${shift.endTime}` : shift.endTime}</AppText> : null}</View>
+      <View style={styles.workRow}><View style={[styles.shiftBadge, { backgroundColor: shift.color }]}><ShiftBadgeOutline theme={theme} color={shift.color} cornerRadius={radius.md} /><AppText style={{ color: getShiftLabelColor(theme, shift), fontWeight: '700' }}>{hasSchedule ? shift.name : '근무 없음'}</AppText></View>{hasSchedule && shift.kind === 'work' && shift.startTime && shift.endTime ? <AppText style={[styles.workTime, { color: theme.primary }]}>{shift.startTime} ~ {shift.endTime < shift.startTime ? `다음날 ${shift.endTime}` : shift.endTime}</AppText> : null}</View>
       <AppText tone="secondary" style={styles.workStatus}>{hasSchedule ? dailyWorkStatus(date, shift, new Date()) : '적용된 근무표가 없어요.'}</AppText>
     </View>
 
-    <View style={styles.summaryRow}>{summaries.map(summary => <View key={summary.label} style={[styles.summaryChip, { backgroundColor: summary.tint }]}><View style={[styles.summaryIcon, { backgroundColor: theme.surface }]}><MaterialCommunityIcons name={summary.icon} size={19} color={summary.accent} /></View><View style={styles.summaryCopy}><AppText variant="caption" style={styles.summaryLabel}>{summary.label}</AppText><AppText style={[styles.summaryValue, { color: summary.accent }]}>{summary.value}</AppText></View></View>)}</View>
+    <View style={styles.summaryRow}>{summaries.map(summary => <View key={summary.label} style={[styles.summaryChip, { backgroundColor: summary.tint }]}><View style={[styles.summaryIcon, { backgroundColor: theme.surface }]}><MaterialCommunityIcons name={summary.icon} size={19} color={summary.accent} /></View><View style={styles.summaryCopy}><AppText variant="caption" style={[styles.summaryLabel, { color: palette.summaryLabel }]}>{summary.label}</AppText><AppText style={[styles.summaryValue, { color: summary.accent }]}>{summary.value}</AppText></View></View>)}</View>
 
     <View style={styles.sectionHeader}><AppText variant="heading">오늘의 타임라인</AppText></View>
     <View style={styles.quickActions}>
-      <Pressable accessibilityRole="button" onPress={() => openCalendarEditor('choose')} style={[styles.quickAction, { backgroundColor: '#EAF2FA' }]}><MaterialCommunityIcons name="calendar-plus" size={17} color={PERSONAL_ACCENT} /><AppText style={[styles.quickActionText, { color: PERSONAL_ACCENT }]}>+ 일정</AppText></Pressable>
-      <Pressable accessibilityRole="button" onPress={() => openCalendarEditor('memo')} style={[styles.quickAction, { backgroundColor: '#F2EDF7' }]}><MaterialCommunityIcons name="note-plus-outline" size={17} color={MEMO_ACCENT} /><AppText style={[styles.quickActionText, { color: MEMO_ACCENT }]}>+ 메모</AppText></Pressable>
-      <Pressable accessibilityRole="button" onPress={openSharedCreator} style={[styles.quickAction, { backgroundColor: '#EDF4ED' }]}><MaterialCommunityIcons name="account-multiple-plus-outline" size={17} color={SHARED_ACCENT} /><AppText style={[styles.quickActionText, { color: SHARED_ACCENT }]}>+ 함께</AppText></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => openCalendarEditor('choose')} style={[styles.quickAction, { backgroundColor: palette.personalTint }]}><MaterialCommunityIcons name="calendar-plus" size={17} color={palette.personal} /><AppText style={[styles.quickActionText, { color: palette.personal }]}>+ 일정</AppText></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => openCalendarEditor('memo')} style={[styles.quickAction, { backgroundColor: palette.memoTint }]}><MaterialCommunityIcons name="note-plus-outline" size={17} color={palette.memo} /><AppText style={[styles.quickActionText, { color: palette.memo }]}>+ 메모</AppText></Pressable>
+      <Pressable accessibilityRole="button" onPress={openSharedCreator} style={[styles.quickAction, { backgroundColor: palette.sharedTint }]}><MaterialCommunityIcons name="account-multiple-plus-outline" size={17} color={palette.shared} /><AppText style={[styles.quickActionText, { color: palette.shared }]}>+ 함께</AppText></Pressable>
     </View>
     {items.untimed.length ? <View style={[styles.allDayBlock, { backgroundColor: theme.surface, borderColor: theme.border }]}><AppText style={styles.blockTitle}>하루 일정</AppText>{items.untimed.map(item => <DailyRow key={item.id} item={item} onPress={() => openItem(item)} />)}</View> : null}
-    <View style={[styles.timeline, { borderLeftColor: theme.border }]}>{items.timed.length ? items.timed.map(item => <DailyRow key={item.id} item={item} onPress={() => openItem(item)} timed />) : <View style={styles.emptyTimeline}><AppText style={styles.emptyTimelineTitle}>{items.untimed.length ? '시간이 정해진 일정이 없어요.' : '오늘은 등록된 일정이 없어요.'}</AppText><AppText tone="secondary">{items.untimed.length ? '하루 일정은 위에서 확인할 수 있어요.' : '여유롭게 하루를 보내보세요.'}</AppText><Pressable accessibilityRole="button" onPress={() => openCalendarEditor('choose')} style={[styles.emptyAction, { backgroundColor: '#EAF2FA' }]}><AppText style={{ color: PERSONAL_ACCENT, fontWeight: '700' }}>+ 일정 추가</AppText></Pressable></View>}</View>
+    <View style={[styles.timeline, { borderLeftColor: theme.border }]}>{items.timed.length ? items.timed.map(item => <DailyRow key={item.id} item={item} onPress={() => openItem(item)} timed />) : <View style={styles.emptyTimeline}><AppText style={styles.emptyTimelineTitle}>{items.untimed.length ? '시간이 정해진 일정이 없어요.' : '오늘은 등록된 일정이 없어요.'}</AppText><AppText tone="secondary">{items.untimed.length ? '하루 일정은 위에서 확인할 수 있어요.' : '여유롭게 하루를 보내보세요.'}</AppText><Pressable accessibilityRole="button" onPress={() => openCalendarEditor('choose')} style={[styles.emptyAction, { backgroundColor: palette.personalTint }]}><AppText style={{ color: palette.personal, fontWeight: '700' }}>+ 일정 추가</AppText></Pressable></View>}</View>
 
-    <View style={styles.sectionHeader}><AppText variant="heading">오늘의 틈</AppText><AppText style={{ color: GAP_ACCENT, fontWeight: '700' }}>총 {formatGapDuration(gaps.totalGapMinutes)}</AppText></View>
-    {gaps.gaps.length ? gaps.gaps.map(gap => <View key={`${gap.startTime}-${gap.endTime}`} style={styles.gapRow}><MaterialCommunityIcons name="leaf" size={19} color={SHARED_ACCENT} /><AppText style={styles.gapTime}>{gap.startTime} ~ {gap.endTime}</AppText><AppText style={{ color: SHARED_ACCENT, fontWeight: '700' }}>{formatGapDuration(gap.durationMinutes)}</AppText></View>) : <AppText tone="secondary" style={styles.emptyText}>오늘은 여유 시간이 많지 않아요.</AppText>}
+    <View style={styles.sectionHeader}><AppText variant="heading">오늘의 틈</AppText><AppText style={{ color: palette.gap, fontWeight: '700' }}>총 {formatGapDuration(gaps.totalGapMinutes)}</AppText></View>
+    {gaps.gaps.length ? gaps.gaps.map(gap => <View key={`${gap.startTime}-${gap.endTime}`} style={[styles.gapRow, { backgroundColor: palette.gapRow }]}><MaterialCommunityIcons name="leaf" size={19} color={palette.shared} /><AppText style={styles.gapTime}>{gap.startTime} ~ {gap.endTime}</AppText><AppText style={{ color: palette.shared, fontWeight: '700' }}>{formatGapDuration(gap.durationMinutes)}</AppText></View>) : <AppText tone="secondary" style={styles.emptyText}>오늘은 여유 시간이 많지 않아요.</AppText>}
 
-    <View style={styles.sectionHeader}><AppText variant="heading">오늘의 메모 ({items.memos.length})</AppText><Pressable accessibilityRole="button" onPress={() => openCalendarEditor('memo')} style={styles.sectionAction}><AppText style={{ color: MEMO_ACCENT, fontWeight: '700' }}>+ 메모 추가</AppText></Pressable></View>
-    {items.memos.length ? items.memos.map(memo => <Pressable accessibilityRole="button" key={memo.id} onPress={() => openCalendarEditor('editMemo', memo.id)} style={styles.memoRow}><MaterialCommunityIcons name="note-text-outline" size={19} color={MEMO_ACCENT} /><AppText numberOfLines={2} style={styles.memoText}>{memo.text}</AppText><MaterialCommunityIcons name="chevron-right" size={20} color={MEMO_ACCENT} /></Pressable>) : <AppText tone="secondary" style={styles.emptyText}>등록된 메모가 없어요.</AppText>}
+    <View style={styles.sectionHeader}><AppText variant="heading">오늘의 메모 ({items.memos.length})</AppText><Pressable accessibilityRole="button" onPress={() => openCalendarEditor('memo')} style={styles.sectionAction}><AppText style={{ color: palette.memo, fontWeight: '700' }}>+ 메모 추가</AppText></Pressable></View>
+    {items.memos.length ? items.memos.map(memo => <Pressable accessibilityRole="button" key={memo.id} onPress={() => openCalendarEditor('editMemo', memo.id)} style={[styles.memoRow, { backgroundColor: palette.memoRow }]}><MaterialCommunityIcons name="note-text-outline" size={19} color={palette.memo} /><AppText numberOfLines={2} style={styles.memoText}>{memo.text}</AppText><MaterialCommunityIcons name="chevron-right" size={20} color={palette.memo} /></Pressable>) : <AppText tone="secondary" style={styles.emptyText}>등록된 메모가 없어요.</AppText>}
 
-    <Pressable accessibilityRole="button" accessibilityLabel={`내일 미리보기, ${dateLabel(tomorrow)}, ${tomorrowShift.name}, 일정 ${tomorrowItems.personalCount + tomorrowItems.sharedCount}개, 다음날 보기`} onPress={() => router.setParams({ date: tomorrow })} style={[styles.tomorrowCard, { backgroundColor: theme.surface, borderColor: theme.border }]}><View style={styles.tomorrowHeader}><AppText style={styles.blockTitle}>내일 미리보기</AppText><MaterialCommunityIcons name="chevron-right" size={22} color={theme.textSecondary} /></View><AppText variant="caption" tone="secondary" style={styles.tomorrowDate}>{dateLabel(tomorrow)}</AppText><View style={styles.tomorrowSummary}><View style={[styles.tomorrowBadge, { backgroundColor: tomorrowShift.color }]}><AppText style={{ color: tomorrowShift.textColor, fontWeight: '700' }}>{tomorrowShift.id === NO_ACTIVE_SCHEDULE_SHIFT_TYPE.id ? '근무 없음' : tomorrowShift.name}</AppText></View>{tomorrowShift.kind === 'work' && tomorrowShift.startTime && tomorrowShift.endTime ? <AppText variant="caption" tone="secondary">{tomorrowShift.startTime} ~ {tomorrowShift.endTime}</AppText> : null}<AppText variant="caption" tone="secondary" style={styles.tomorrowCount}>일정 {tomorrowItems.personalCount + tomorrowItems.sharedCount}개</AppText></View></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={`내일 미리보기, ${dateLabel(tomorrow)}, ${tomorrowShift.name}, 일정 ${tomorrowItems.personalCount + tomorrowItems.sharedCount}개, 다음날 보기`} onPress={() => router.setParams({ date: tomorrow })} style={[styles.tomorrowCard, { backgroundColor: theme.surface, borderColor: theme.border }]}><View style={styles.tomorrowHeader}><AppText style={styles.blockTitle}>내일 미리보기</AppText><MaterialCommunityIcons name="chevron-right" size={22} color={theme.textSecondary} /></View><AppText variant="caption" tone="secondary" style={styles.tomorrowDate}>{dateLabel(tomorrow)}</AppText><View style={styles.tomorrowSummary}><View style={[styles.tomorrowBadge, { backgroundColor: tomorrowShift.color }]}><ShiftBadgeOutline theme={theme} color={tomorrowShift.color} /><AppText style={{ color: getShiftLabelColor(theme, tomorrowShift), fontWeight: '700' }}>{tomorrowShift.id === NO_ACTIVE_SCHEDULE_SHIFT_TYPE.id ? '근무 없음' : tomorrowShift.name}</AppText></View>{tomorrowShift.kind === 'work' && tomorrowShift.startTime && tomorrowShift.endTime ? <AppText variant="caption" tone="secondary">{tomorrowShift.startTime} ~ {tomorrowShift.endTime}</AppText> : null}<AppText variant="caption" tone="secondary" style={styles.tomorrowCount}>일정 {tomorrowItems.personalCount + tomorrowItems.sharedCount}개</AppText></View></Pressable>
     {sharedError ? <AppText variant="caption" tone="secondary" style={styles.sharedError}>함께 일정을 불러오지 못했어요. 화면을 다시 열면 재시도해요.</AppText> : null}
   </ScrollView></Screen>;
 }
 
 function DailyRow({ item, onPress, timed = false }: { item: DailyItem; onPress: () => void; timed?: boolean }) {
   const theme = useAppTheme();
+  const palette = getCalendarPalette(theme);
   return <Pressable accessibilityRole={item.target ? 'button' : undefined} onPress={item.target ? onPress : undefined} style={timed ? styles.timelineRow : styles.untimedRow}>
     {timed ? <AppText variant="caption" style={[styles.timelineTime, { color: theme.textSecondary }]}>{item.time}</AppText> : null}
     <View style={[styles.timelineDot, { backgroundColor: item.color, borderColor: theme.surface }]} />
     <View style={styles.timelineCopy}><View style={styles.timelineTitleRow}>
-      {item.kind === 'shared' ? <MaterialCommunityIcons name="account-multiple-outline" size={17} color={SHARED_ACCENT} /> : null}
+      {item.kind === 'shared' ? <MaterialCommunityIcons name="account-multiple-outline" size={17} color={palette.shared} /> : null}
       <AppText style={styles.timelineTitle}>{item.title}</AppText>
-      {item.kind === 'shared' ? <AppText variant="caption" style={styles.sharedBadge}>함께</AppText> : item.kind === 'personal' ? <AppText variant="caption" style={[styles.kindLabel, { color: PERSONAL_ACCENT }]}>개인</AppText> : <AppText variant="caption" style={[styles.kindLabel, { color: theme.textSecondary }]}>근무</AppText>}
+      {item.kind === 'shared' ? <AppText variant="caption" style={[styles.sharedBadge, { color: palette.shared, backgroundColor: palette.sharedTint }]}>함께</AppText> : item.kind === 'personal' ? <AppText variant="caption" style={[styles.kindLabel, { color: palette.personal }]}>개인</AppText> : <AppText variant="caption" style={[styles.kindLabel, { color: theme.textSecondary }]}>근무</AppText>}
     </View>{item.detail ? <AppText variant="caption" tone="secondary" numberOfLines={2} style={styles.timelineDetail}>{item.detail}</AppText> : null}</View>
   </Pressable>;
 }
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   summaryChip: { alignItems: 'center', borderRadius: radius.lg, flexBasis: '48%', flexDirection: 'row', flexGrow: 1, gap: spacing.xs, minHeight: 80, padding: spacing.sm },
   summaryIcon: { alignItems: 'center', borderRadius: radius.md, justifyContent: 'center', width: 34, height: 34 },
   summaryCopy: { flex: 1 },
-  summaryLabel: { color: '#596571', fontSize: 12, lineHeight: 16 },
+  summaryLabel: { fontSize: 12, lineHeight: 16 },
   summaryValue: { fontWeight: '700', fontSize: 18, lineHeight: 24, marginTop: spacing.xxs },
   sectionHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs, marginTop: spacing.xl },
   sectionAction: { justifyContent: 'center', minHeight: 44 },
@@ -185,15 +185,15 @@ const styles = StyleSheet.create({
   timelineTitleRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   timelineTitle: { fontWeight: '700', fontSize: 16, flexShrink: 1 },
   timelineDetail: { marginTop: spacing.xxs },
-  sharedBadge: { color: SHARED_ACCENT, backgroundColor: '#EDF4ED', borderRadius: radius.sm, paddingHorizontal: spacing.xs, fontSize: 11, fontWeight: '700' },
+  sharedBadge: { borderRadius: radius.sm, paddingHorizontal: spacing.xs, fontSize: 11, fontWeight: '700' },
   kindLabel: { fontSize: 11, fontWeight: '700' },
   emptyTimeline: { gap: spacing.xs, padding: spacing.lg, marginLeft: -53 },
   emptyTimelineTitle: { fontWeight: '700' },
   emptyAction: { alignItems: 'center', borderRadius: radius.md, justifyContent: 'center', marginTop: spacing.sm, minHeight: 44, alignSelf: 'flex-start', paddingHorizontal: spacing.md },
-  gapRow: { alignItems: 'center', backgroundColor: '#EEF5F1', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, minHeight: 54, paddingHorizontal: spacing.md },
+  gapRow: { alignItems: 'center', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, minHeight: 54, paddingHorizontal: spacing.md },
   gapTime: { flex: 1, fontWeight: '700' },
   emptyText: { paddingVertical: spacing.sm },
-  memoRow: { alignItems: 'center', backgroundColor: '#F6F1F8', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, minHeight: 56, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  memoRow: { alignItems: 'center', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, minHeight: 56, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   memoText: { flex: 1, lineHeight: 22 },
   tomorrowCard: { borderRadius: radius.xl, borderWidth: 1, gap: spacing.xs, marginTop: spacing.xl, padding: spacing.lg },
   tomorrowHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },

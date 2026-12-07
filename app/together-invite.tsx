@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, Screen } from '../src/components';
 import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import {
   createTogetherInvitation,
   isTogetherSpaceId,
@@ -26,9 +27,11 @@ function formatExpiresAt(value: string) {
 }
 
 export default function TogetherInviteScreen() {
+  const styles = useStyles();
   const params = useLocalSearchParams<{ spaceId?: string | string[] }>();
   const router = useRouter();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const insets = useSafeAreaInsets();
   const rawSpaceId = params.spaceId;
   const spaceId = typeof rawSpaceId === 'string' && isTogetherSpaceId(rawSpaceId) ? rawSpaceId : undefined;
@@ -93,11 +96,11 @@ export default function TogetherInviteScreen() {
           </View>
 
           <Card style={styles.methodCard}>
-            <View style={styles.methodHeader}><View style={styles.iconBox}><MaterialCommunityIcons name="link-variant" color={brandColors.coral} size={23} /></View><View style={styles.methodText}><AppText style={styles.methodTitle}>초대 링크 공유</AppText><AppText variant="caption" tone="secondary">초대 링크는 다음 단계에서 연결할 기능이에요.</AppText></View></View>
+            <View style={styles.methodHeader}><View style={styles.iconBox}><MaterialCommunityIcons name="link-variant" color={tones.accent} size={23} /></View><View style={styles.methodText}><AppText style={styles.methodTitle}>초대 링크 공유</AppText><AppText variant="caption" tone="secondary">초대 링크는 다음 단계에서 연결할 기능이에요.</AppText></View></View>
           </Card>
 
           <Card style={styles.methodCard}>
-            <View style={styles.methodHeader}><View style={styles.iconBox}><MaterialCommunityIcons name="qrcode" color={brandColors.coral} size={23} /></View><View style={styles.methodText}><AppText style={styles.methodTitle}>QR 코드</AppText><AppText variant="caption" tone="secondary">QR을 스캔하면 초대 코드 입력 화면이 열려요.</AppText></View></View>
+            <View style={styles.methodHeader}><View style={styles.iconBox}><MaterialCommunityIcons name="qrcode" color={tones.accent} size={23} /></View><View style={styles.methodText}><AppText style={styles.methodTitle}>QR 코드</AppText><AppText variant="caption" tone="secondary">QR을 스캔하면 초대 코드 입력 화면이 열려요.</AppText></View></View>
             {inviteUrl ? (
               <View style={styles.qrCode}><QRCode backgroundColor={brandColors.white} color={brandColors.deepNavy} quietZone={12} size={180} value={inviteUrl} /></View>
             ) : (
@@ -106,7 +109,7 @@ export default function TogetherInviteScreen() {
           </Card>
 
           <Card style={styles.methodCard}>
-            <View style={styles.methodHeader}><View style={styles.iconBox}><MaterialCommunityIcons name="key-outline" color={brandColors.coral} size={23} /></View><View style={styles.methodText}><AppText style={styles.methodTitle}>초대 코드</AppText><AppText variant="caption" tone="secondary">필요할 때 코드를 만들어 상대방에게 보내세요.</AppText></View></View>
+            <View style={styles.methodHeader}><View style={styles.iconBox}><MaterialCommunityIcons name="key-outline" color={tones.accent} size={23} /></View><View style={styles.methodText}><AppText style={styles.methodTitle}>초대 코드</AppText><AppText variant="caption" tone="secondary">필요할 때 코드를 만들어 상대방에게 보내세요.</AppText></View></View>
             {invitation ? (
               <>
                 <View style={styles.codeRow}><AppText adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} selectable style={styles.code}>{invitation.inviteCode}</AppText></View>
@@ -119,14 +122,14 @@ export default function TogetherInviteScreen() {
             )}
           </Card>
 
-          <View style={styles.privacyNote}><MaterialCommunityIcons name="shield-lock-outline" color={brandColors.deepNavy} size={20} /><AppText variant="caption" style={styles.privacyText}>그룹에 참여해도 내 정보가 자동으로 모두 공개되지는 않아요. 참여 후 공유 범위를 직접 선택할 수 있습니다.</AppText></View>
+          <View style={styles.privacyNote}><MaterialCommunityIcons name="shield-lock-outline" color={tones.heading} size={20} /><AppText variant="caption" style={styles.privacyText}>그룹에 참여해도 내 정보가 자동으로 모두 공개되지는 않아요. 참여 후 공유 범위를 직접 선택할 수 있습니다.</AppText></View>
         </ScrollView>
       )}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles((tones, theme) => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
   headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 },
@@ -136,22 +139,22 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, lineHeight: 29 },
   methodCard: { gap: spacing.sm, padding: spacing.md },
   methodHeader: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
-  iconBox: { alignItems: 'center', backgroundColor: '#FFF0E9', borderRadius: radius.md, height: 42, justifyContent: 'center', width: 42 },
+  iconBox: { alignItems: 'center', backgroundColor: tones.accentSurface, borderRadius: radius.md, height: 42, justifyContent: 'center', width: 42 },
   methodText: { flex: 1, gap: 1 },
   methodTitle: { fontSize: 15, fontWeight: '700' },
-  qrPlaceholder: { alignItems: 'center', alignSelf: 'stretch', backgroundColor: '#F8F6F1', borderRadius: radius.md, justifyContent: 'center', minHeight: 112, padding: spacing.md },
+  qrPlaceholder: { alignItems: 'center', alignSelf: 'stretch', backgroundColor: theme.background, borderRadius: radius.md, justifyContent: 'center', minHeight: 112, padding: spacing.md },
   qrPlaceholderText: { textAlign: 'center' },
   qrCode: { alignItems: 'center', alignSelf: 'center', backgroundColor: brandColors.white, borderRadius: radius.md, justifyContent: 'center', padding: spacing.sm },
-  codeRow: { alignItems: 'center', backgroundColor: '#F8F6F1', borderRadius: radius.md, justifyContent: 'center', minHeight: 54, paddingHorizontal: spacing.md },
-  code: { color: brandColors.deepNavy, fontSize: 21, fontWeight: '700', includeFontPadding: false, letterSpacing: 2, textAlign: 'center', width: '100%' },
+  codeRow: { alignItems: 'center', backgroundColor: theme.background, borderRadius: radius.md, justifyContent: 'center', minHeight: 54, paddingHorizontal: spacing.md },
+  code: { color: tones.heading, fontSize: 21, fontWeight: '700', includeFontPadding: false, letterSpacing: 2, textAlign: 'center', width: '100%' },
   expiry: { textAlign: 'center' },
-  createButton: { alignItems: 'center', backgroundColor: brandColors.coral, borderRadius: radius.md, justifyContent: 'center', minHeight: 44 },
-  createButtonText: { color: brandColors.white, fontSize: 14, fontWeight: '700' },
+  createButton: { alignItems: 'center', backgroundColor: tones.accent, borderRadius: radius.md, justifyContent: 'center', minHeight: 44 },
+  createButtonText: { color: tones.onAccent, fontSize: 14, fontWeight: '700' },
   secondaryButton: { alignItems: 'center', borderRadius: radius.md, borderWidth: 1, justifyContent: 'center', minHeight: 42 },
-  secondaryButtonText: { color: brandColors.deepNavy, fontSize: 14, fontWeight: '700' },
-  privacyNote: { alignItems: 'flex-start', backgroundColor: '#EEF1F3', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
-  privacyText: { color: brandColors.deepNavy, flex: 1, fontSize: 13, lineHeight: 19 },
+  secondaryButtonText: { color: tones.heading, fontSize: 14, fontWeight: '700' },
+  privacyNote: { alignItems: 'flex-start', backgroundColor: tones.neutralSurface, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
+  privacyText: { color: tones.heading, flex: 1, fontSize: 13, lineHeight: 19 },
   state: { alignItems: 'center', flex: 1, justifyContent: 'center' },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.76 },
-});
+}));

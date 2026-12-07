@@ -3,7 +3,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 export type SharedEvent = {
   id: string;
   spaceId: string;
-  createdBy: string;
+  createdBy: string | null;
   title: string;
   memo: string | null;
   startsAt: string;
@@ -101,7 +101,7 @@ export function parseSharedEvent(value: unknown): SharedEvent {
   if (!row
     || !isUuid(row.id)
     || !isUuid(row.space_id)
-    || !isUuid(row.created_by)
+    || (row.created_by !== null && !isUuid(row.created_by))
     || typeof row.title !== 'string'
     || !row.title.trim()
     || !isNullableString(row.memo)

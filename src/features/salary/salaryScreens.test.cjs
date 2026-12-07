@@ -17,7 +17,7 @@ function screen(file){
   if(name==='expo-router')return {useRouter:()=>({back:()=>backs++,push:r=>routes.push(r),replace:r=>routes.push(r)}),useLocalSearchParams:()=>({month:'2026-09'})};
   if(name==='react-native')return {Alert:{alert:(...a)=>alerts.push(a)},Pressable:'Pressable',TextInput:'TextInput',View:'View',ScrollView:'ScrollView',ActivityIndicator:'Spinner',StyleSheet:{create:s=>s}};
   if(name.includes('MaterialCommunityIcons'))return 'Icon';
-  if(name.endsWith('/components'))return {AppText:'Text',Card:'Card',PrimaryButton:'Button',Screen:'Screen'};
+  if(name.endsWith('/components'))return {AppText:'Text',Card:'Card',PrimaryButton:'Button',Screen:'Screen',ThemedTextInput:'TextInput'};
    if(name.endsWith('/useFocusedInputScroll'))return {useFocusedInputScroll:()=>({scrollRef:{current:null},onScroll(){},onInputFocus(){}})};
   if(name.endsWith('/constants'))return {radius:{md:12,sm:8},spacing:{xs:8,sm:12,md:16,lg:20,xl:24,xxl:32},useAppTheme:()=>({text:'black',border:'gray'})};
   if(name.endsWith('/useSalarySettings'))return {useSalarySettings:controller};

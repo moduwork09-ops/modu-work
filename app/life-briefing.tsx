@@ -6,7 +6,8 @@ import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme, type AppTheme } from '../src/constants';
+import { briefingPalette, chartColors } from '../src/constants/briefingPalette';
+import { radius, spacing, useAppTheme, type AppTheme } from '../src/constants';
 import { calculateLifeBriefing, getBestRecoveryGap, moveBriefingMonth, type DayRun, type MonthSummary, type WeeklyBriefing } from '../src/features/life-briefing/lifeBriefing';
 import {
   getBriefingHero,
@@ -16,16 +17,6 @@ import {
 } from '../src/features/life-briefing/lifeBriefingPresentation';
 import { useShiftSchedule } from '../src/features/shifts/ShiftScheduleContext';
 
-const pastel = {
-  ivory: '#F8F6F1', blue: '#E8F1F8', sage: '#E9F2E8',
-  lavender: '#EEEAF6', peach: '#FFF0E5', coral: '#FCE9E3',
-  unknown: '#D9DFE3', purple: '#8A79A9',
-} as const;
-const darkPastel = {
-  blue: '#30475B', sage: '#334B41', lavender: '#403B57',
-  peach: '#51413C', coral: '#503B39',
-} as const;
-const chartColors = { work: '#A9C8E5', rest: '#A9D5BF', night: '#C7B8E1', duty: '#F4BBAA', unknown: '#E6E3DE' };
 const typeColor = (name: string, index: number) => /당직|24시간/.test(name) ? chartColors.duty
   : /야간|심야/.test(name) ? chartColors.night : [chartColors.work, chartColors.rest, chartColors.duty, chartColors.night][index];
 const softShadow = '0 5px 18px rgba(36, 52, 71, 0.07)';
@@ -57,8 +48,7 @@ export default function LifeBriefingScreen() {
   const slices = getBriefingTypeSlices(summary);
   const recoveryGap = useMemo(() => getBestRecoveryGap(month, schedule), [month, schedule]);
   const showDelta = summary.unknownDays === 0 && previous.unknownDays === 0;
-  const light = theme.background === brandColors.warmIvory;
-  const tint = light ? pastel : darkPastel;
+  const tint = theme.isDark ? briefingPalette.dark : briefingPalette.light;
   const tileWidth = Math.max(0, (windowWidth - spacing.lg * 2 - spacing.sm) / 2);
 
   return <Screen style={styles.screen}>
@@ -79,10 +69,10 @@ export default function LifeBriefingScreen() {
         </View>
       </View>
 
-      <View style={[styles.hero, { backgroundColor: light ? pastel.blue : theme.surface, boxShadow: softShadow }]}>
-        <HeroArtwork light={light} />
+      <View style={[styles.hero, { backgroundColor: theme.isDark ? theme.surface : tint.blue, boxShadow: softShadow }]}>
+        <HeroArtwork colors={tint.artwork} />
         <View style={styles.heroCopy}>
-          <View style={styles.heroBadge}><View style={[styles.heroBadgeDot, { backgroundColor: theme.accent }]} /><AppText style={styles.heroBadgeText}>{Number(month.slice(5))}월 생활 브리핑</AppText></View>
+          <View style={[styles.heroBadge, { backgroundColor: tint.badge }]}><View style={[styles.heroBadgeDot, { backgroundColor: theme.accent }]} /><AppText style={[styles.heroBadgeText, { color: theme.primary }]}>{Number(month.slice(5))}월 생활 브리핑</AppText></View>
           <AppText style={[styles.heroTitle, { color: theme.primary }]} numberOfLines={2}>{hero.title}</AppText>
           <AppText style={[styles.heroDetail, { color: theme.textSecondary }]} numberOfLines={2}>{hero.detail}</AppText>
         </View>
@@ -172,21 +162,21 @@ export default function LifeBriefingScreen() {
   </Screen>;
 }
 
-function HeroArtwork({ light }: { light: boolean }) {
+function HeroArtwork({ colors }: { colors: typeof briefingPalette.light.artwork | typeof briefingPalette.dark.artwork }) {
   return <View pointerEvents="none" style={StyleSheet.absoluteFillObject}><Svg width="100%" height="100%" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice">
     <Defs>
       <LinearGradient id="heroGradient" x1="0" y1="0" x2="1" y2="1">
-        <Stop offset="0" stopColor={light ? '#E6F3F7' : '#30475B'} />
-        <Stop offset="1" stopColor={light ? '#DDEEDC' : '#3D574D'} />
+        <Stop offset="0" stopColor={colors.sky} />
+        <Stop offset="1" stopColor={colors.horizon} />
       </LinearGradient>
     </Defs>
     <Path d="M0 0h360v200H0z" fill="url(#heroGradient)" />
-    <Circle cx="311" cy="54" r="48" fill={light ? '#FFF8E9' : '#708780'} opacity="0.8" />
-    <Circle cx="329" cy="41" r="66" fill={light ? '#FFFFFF' : '#9DB2AB'} opacity="0.2" />
-    <Path d="M174 200 C220 126 260 173 305 116 C325 91 343 94 360 102 L360 200Z" fill={light ? '#C9DFC9' : '#5A7769'} opacity="0.88" />
-    <Path d="M130 200 C185 158 222 173 270 143 C302 124 338 141 360 126 L360 200Z" fill={light ? '#B8D1D3' : '#557184'} opacity="0.85" />
-    <Path d="M215 200 C253 179 294 174 360 155 L360 200Z" fill={light ? '#A7C9C6' : '#436070'} opacity="0.7" />
-    <Circle cx="247" cy="104" r="7" fill={light ? '#F28C72' : '#DA8F78'} opacity="0.9" />
+    <Circle cx="311" cy="54" r="48" fill={colors.sun} opacity="0.8" />
+    <Circle cx="329" cy="41" r="66" fill={colors.halo} opacity="0.2" />
+    <Path d="M174 200 C220 126 260 173 305 116 C325 91 343 94 360 102 L360 200Z" fill={colors.hill} opacity="0.88" />
+    <Path d="M130 200 C185 158 222 173 270 143 C302 124 338 141 360 126 L360 200Z" fill={colors.ridge} opacity="0.85" />
+    <Path d="M215 200 C253 179 294 174 360 155 L360 200Z" fill={colors.foreground} opacity="0.7" />
+    <Circle cx="247" cy="104" r="7" fill={colors.glow} opacity="0.9" />
   </Svg></View>;
 }
 
@@ -326,9 +316,9 @@ const styles = StyleSheet.create({
   monthLabel: { minWidth: 54, textAlign: 'center', fontSize: 13, fontWeight: '800' },
   hero: { minHeight: 200, borderRadius: 28, borderCurve: 'continuous', overflow: 'hidden', justifyContent: 'center', padding: spacing.lg },
   heroCopy: { maxWidth: '74%', gap: spacing.sm },
-  heroBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.72)' },
+  heroBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: 999 },
   heroBadgeDot: { width: 6, height: 6, borderRadius: 3 },
-  heroBadgeText: { fontSize: 11, color: brandColors.deepNavy, fontWeight: '800' },
+  heroBadgeText: { fontSize: 11, fontWeight: '800' },
   heroTitle: { fontSize: 23, lineHeight: 31, fontWeight: '800', letterSpacing: -0.5 },
   heroDetail: { fontSize: 13, lineHeight: 19, fontWeight: '500' },
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

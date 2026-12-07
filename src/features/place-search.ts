@@ -1,3 +1,5 @@
+import { supabase } from '../lib/supabase';
+
 export type PlaceSearchResult = {
   id: string;
   name: string;
@@ -18,80 +20,22 @@ export const RECOMMENDED_PLACES: PlaceSearchResult[] = [
 
 let pendingPlaceSelection: PlaceSearchResult | null = null;
 
-type KakaoPlaceDocument = {
-  id?: unknown;
-  place_name?: unknown;
-  category_name?: unknown;
-  category_group_name?: unknown;
-  road_address_name?: unknown;
-  address_name?: unknown;
-  x?: unknown;
-  y?: unknown;
-  place_url?: unknown;
-  phone?: unknown;
-};
-
-type KakaoPlaceResponse = {
-  documents?: unknown;
-};
-
-export class PlaceSearchConfigurationError extends Error {
-  constructor() {
-    super('카카오 장소검색 API 키가 설정되지 않았습니다.');
-    this.name = 'PlaceSearchConfigurationError';
-  }
-}
-
 export async function searchPlaces(query: string, signal?: AbortSignal): Promise<PlaceSearchResult[]> {
-  const trimmedQuery = query.trim();
-  if (!trimmedQuery) return [];
+  const keyword = query.trim();
+  if (!keyword) return [];
+  if (keyword.length < 2 || keyword.length > 80) throw new Error('검색어는 2~80자로 입력해 주세요.');
 
-  const apiKey = process.env.EXPO_PUBLIC_KAKAO_REST_API_KEY;
-  if (!apiKey) throw new PlaceSearchConfigurationError();
-
-  // TODO: Move Kakao Local API request behind a backend proxy before production.
-  const params = new URLSearchParams({ query: trimmedQuery, size: '15' });
-  const response = await fetch(`https://dapi.kakao.com/v2/local/search/keyword.json?${params.toString()}`, {
-    headers: { Authorization: `KakaoAK ${apiKey}` },
-    signal,
+  const { data, error } = await supabase.functions.invoke<{ places: PlaceSearchResult[] }>('place-search', {
+    body: { query: keyword }, signal, timeout: 14000,
   });
-
-  if (!response.ok) {
-    throw new Error(`Kakao Local API request failed with HTTP ${response.status}.`);
+  if (error) {
+    const status = error.context?.status;
+    if (status === 401) throw new Error('로그인 후 다시 검색해 주세요.');
+    if (status === 429) throw new Error('검색 요청이 많습니다. 잠시 후 다시 시도해 주세요.');
+    throw new Error('잠시 후 다시 검색해 주세요.');
   }
-
-  const payload = await response.json() as KakaoPlaceResponse;
-  if (!Array.isArray(payload.documents)) {
-    throw new Error('Kakao Local API response is invalid.');
-  }
-
-  return (payload.documents as KakaoPlaceDocument[]).flatMap((document) => {
-    const latitude = typeof document.y === 'string' && document.y.trim() ? Number(document.y) : Number.NaN;
-    const longitude = typeof document.x === 'string' && document.x.trim() ? Number(document.x) : Number.NaN;
-    if (typeof document.id !== 'string'
-      || typeof document.place_name !== 'string'
-      || !document.place_name.trim()
-      || !Number.isFinite(latitude)
-      || !Number.isFinite(longitude)) return [];
-
-    const roadAddress = typeof document.road_address_name === 'string' && document.road_address_name
-      ? document.road_address_name
-      : typeof document.address_name === 'string' ? document.address_name : '';
-
-    return [{
-      id: document.id,
-      name: document.place_name,
-      category: typeof document.category_name === 'string' && document.category_name
-        ? document.category_name
-        : typeof document.category_group_name === 'string' ? document.category_group_name : undefined,
-      roadAddress,
-      address: typeof document.address_name === 'string' ? document.address_name : undefined,
-      latitude,
-      longitude,
-      kakaoPlaceUrl: typeof document.place_url === 'string' ? document.place_url : undefined,
-      phone: typeof document.phone === 'string' ? document.phone : undefined,
-    }];
-  });
+  if (!Array.isArray(data?.places)) throw new Error('장소 목록을 불러오지 못했습니다.');
+  return data.places;
 }
 
 export function setPendingPlaceSelection(place: PlaceSearchResult) {

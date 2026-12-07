@@ -20,7 +20,7 @@ export default function BuiltinPresetsScreen() {
     <AppText tone="secondary" style={styles.description}>범용 예시를 확인하고 내 근무표로 복사할 수 있어요.</AppText>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories}>
       {BUILTIN_PRESET_CATEGORIES.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)} style={[styles.category, { borderColor: theme.border }, category === item && { backgroundColor: theme.primary, borderColor: theme.primary }]}>
-        <AppText style={{ color: category === item ? theme.surface : theme.text, fontWeight: '700' }}>{item}</AppText>
+        <AppText style={{ color: category === item ? theme.onPrimary : theme.text, fontWeight: '700' }}>{item}</AppText>
       </Pressable>)}
     </ScrollView>
     <View style={styles.list}>{presets.length ? presets.map((preset) => <ShiftPresetCard key={preset.id} preset={preset} onPress={() => router.push({ pathname: '/shift-presets/preview' as never, params: { source: 'builtin', reference: preset.id } })} />) : <AppText tone="secondary">해당 분류의 기본 프리셋이 아직 없어요.</AppText>}</View>

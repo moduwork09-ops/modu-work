@@ -1,0 +1,4 @@
+<resources>
+  <string name="app_name">모두의 근무</string>
+  <string name="expo_system_ui_user_interface_style" translatable="false">automatic</string>
+</resources>

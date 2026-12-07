@@ -34,6 +34,8 @@ const row = {
 };
 
 assert.equal(parseSharedEvent(row).spaceId, spaceId);
+assert.equal(parseSharedEvent({ ...row, created_by: null }).createdBy, null);
+assert.throws(() => parseSharedEvent({ ...row, created_by: undefined }), /Invalid shared event/);
 const input = {
   spaceId,
   title: '  같이 점심  ',

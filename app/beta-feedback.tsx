@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Card, PrimaryButton, Screen } from '../src/components';
+import { AppText, Card, PrimaryButton, Screen, ThemedTextInput as TextInput } from '../src/components';
 import { useFocusedInputScroll } from '../src/components/useFocusedInputScroll';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
 import { useAuth } from '../src/features/auth/AuthContext';
 import { FEEDBACK_CATEGORIES, FEEDBACK_SCREENS, submitBetaFeedback, type FeedbackCategory, type FeedbackScreen } from '../src/features/feedback/betaFeedback';
 import { Header } from './shift-types';
@@ -44,7 +44,7 @@ export default function BetaFeedbackScreen() {
   };
 
   const chips = <T extends string,>(items: readonly { value: T; label: string }[], selected: T, onSelect: (value: T) => void) =>
-    <View style={styles.chips}>{items.map((item) => <Pressable key={item.value} accessibilityRole="radio" accessibilityState={{ selected: selected === item.value }} disabled={sending} onPress={() => onSelect(item.value)} style={[styles.chip, { borderColor: selected === item.value ? theme.primary : theme.border, backgroundColor: selected === item.value ? theme.primary : theme.surface }]}><AppText variant="caption" style={{ color: selected === item.value ? brandColors.white : theme.text, fontWeight: '700' }}>{item.label}</AppText></Pressable>)}</View>;
+    <View style={styles.chips}>{items.map((item) => <Pressable key={item.value} accessibilityRole="radio" accessibilityState={{ selected: selected === item.value }} disabled={sending} onPress={() => onSelect(item.value)} style={[styles.chip, { borderColor: selected === item.value ? theme.primary : theme.border, backgroundColor: selected === item.value ? theme.primary : theme.surface }]}><AppText variant="caption" style={{ color: selected === item.value ? theme.onPrimary : theme.text, fontWeight: '700' }}>{item.label}</AppText></Pressable>)}</View>;
 
   return <Screen style={styles.screen}><ScrollView ref={keyboardScroll.scrollRef} onScroll={keyboardScroll.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl + insets.bottom + 72 }]}>
     <Header title="베타 피드백" onBack={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/my')} />

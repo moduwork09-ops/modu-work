@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, PrimaryButton, Screen } from '../src/components';
 import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { getSharePolicyStatus, getTogetherSpaceTypeLabel } from '../src/features/together/sharePolicyPresentation';
 import {
   getMyTogetherSharePolicy,
@@ -57,6 +58,7 @@ function settingsEqual(left: TogetherSharePolicySettings, right: TogetherSharePo
 }
 
 function Header() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
 
@@ -72,7 +74,9 @@ function Header() {
 }
 
 function ShareOptionRow({ disabled, onChange, option, value }: { disabled: boolean; onChange: (value: boolean) => void; option: ShareOption; value: boolean }) {
+  const styles = useStyles();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
 
   return (
     <View style={styles.optionRow}>
@@ -85,8 +89,8 @@ function ShareOptionRow({ disabled, onChange, option, value }: { disabled: boole
         accessibilityRole="switch"
         disabled={disabled}
         onValueChange={onChange}
-        thumbColor={brandColors.white}
-        trackColor={{ false: '#D7D9DC', true: brandColors.coral }}
+        thumbColor={theme.isDark ? (value ? tones.onAccent : theme.text) : brandColors.white}
+        trackColor={{ false: tones.switchOff, true: tones.accent }}
         value={value}
       />
       <View pointerEvents="none" style={[styles.optionDivider, { backgroundColor: theme.border }]} />
@@ -95,6 +99,8 @@ function ShareOptionRow({ disabled, onChange, option, value }: { disabled: boole
 }
 
 export default function TogetherShareSettingsScreen() {
+  const styles = useStyles();
+  const tones = getTogetherColors(useAppTheme());
   const params = useLocalSearchParams<{ spaceId?: string | string[] }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -235,7 +241,7 @@ export default function TogetherShareSettingsScreen() {
 
         <View style={styles.summaryCard}>
           <View style={styles.summaryIcon}>
-            <MaterialCommunityIcons name={status.icon} color={brandColors.coral} size={23} />
+            <MaterialCommunityIcons name={status.icon} color={tones.accent} size={23} />
           </View>
           <View style={styles.summaryText}>
             <AppText variant="button" style={styles.summaryTitle}>{status.title}</AppText>
@@ -259,7 +265,7 @@ export default function TogetherShareSettingsScreen() {
         </View>
 
         <View style={styles.privacyBlock}>
-          <MaterialCommunityIcons name="shield-lock-outline" color={brandColors.deepNavy} size={22} />
+          <MaterialCommunityIcons name="shield-lock-outline" color={tones.heading} size={22} />
           <View style={styles.privacyText}>
             <AppText style={styles.privacyTitle}>공유하지 않은 정보는 상대에게 표시되지 않아요.</AppText>
             <AppText variant="caption" tone="secondary" style={styles.privacyDescription}>‘함께 가능한 시간’만 켠 경우에도 근무 종류나 개인 일정 내용은 상대에게 공개되지 않습니다.</AppText>
@@ -267,7 +273,7 @@ export default function TogetherShareSettingsScreen() {
         </View>
 
         <Pressable accessibilityRole="button" disabled={controlsDisabled} onPress={resetToDefault} style={({ pressed }) => [styles.resetButton, controlsDisabled && styles.disabled, pressed && styles.pressed]}>
-          <MaterialCommunityIcons name="restore" color={brandColors.deepNavy} size={19} />
+          <MaterialCommunityIcons name="restore" color={tones.heading} size={19} />
           <AppText style={styles.resetText}>기본 설정으로 되돌리기</AppText>
         </Pressable>
 
@@ -277,7 +283,7 @@ export default function TogetherShareSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles((tones, theme) => StyleSheet.create({
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 40 },
   headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 },
@@ -285,30 +291,30 @@ const styles = StyleSheet.create({
   content: { gap: spacing.lg, paddingTop: spacing.md },
   groupInfo: { gap: 1, paddingHorizontal: spacing.xxs },
   groupName: { fontSize: 22, lineHeight: 29 },
-  summaryCard: { alignItems: 'flex-start', backgroundColor: '#FFF0E9', borderColor: '#F5D8CC', borderCurve: 'continuous', borderRadius: radius.lg, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
-  summaryIcon: { alignItems: 'center', backgroundColor: brandColors.white, borderRadius: radius.xxl, height: 38, justifyContent: 'center', width: 38 },
+  summaryCard: { alignItems: 'flex-start', backgroundColor: tones.accentSurface, borderColor: tones.accentBorder, borderCurve: 'continuous', borderRadius: radius.lg, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
+  summaryIcon: { alignItems: 'center', backgroundColor: theme.surface, borderRadius: radius.xxl, height: 38, justifyContent: 'center', width: 38 },
   summaryText: { flex: 1, gap: spacing.xxs },
-  summaryTitle: { color: brandColors.deepNavy, fontSize: 16, lineHeight: 22 },
-  summaryDescription: { color: '#5F6871', fontSize: 13, lineHeight: 19 },
+  summaryTitle: { color: tones.heading, fontSize: 16, lineHeight: 22 },
+  summaryDescription: { color: tones.hintText, fontSize: 13, lineHeight: 19 },
   settingsSection: { gap: spacing.xs },
   sectionTitle: { fontSize: 15, lineHeight: 21 },
-  optionList: { backgroundColor: brandColors.white, borderColor: '#E5E1D9', borderCurve: 'continuous', borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden', paddingHorizontal: spacing.md },
+  optionList: { backgroundColor: theme.surface, borderColor: theme.border, borderCurve: 'continuous', borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden', paddingHorizontal: spacing.md },
   optionRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minHeight: 76, paddingVertical: spacing.sm, position: 'relative' },
   optionText: { flex: 1, gap: 2 },
   optionLabel: { fontSize: 15, fontWeight: '700', lineHeight: 21 },
   optionDescription: { fontSize: 12, lineHeight: 18 },
   optionDivider: { bottom: 0, height: StyleSheet.hairlineWidth, left: 0, position: 'absolute', right: 0 },
-  privacyBlock: { alignItems: 'flex-start', backgroundColor: '#EEF1F3', borderCurve: 'continuous', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
+  privacyBlock: { alignItems: 'flex-start', backgroundColor: tones.neutralSurface, borderCurve: 'continuous', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
   privacyText: { flex: 1, gap: spacing.xxs },
-  privacyTitle: { color: brandColors.deepNavy, fontSize: 14, fontWeight: '700', lineHeight: 20 },
+  privacyTitle: { color: tones.heading, fontSize: 14, fontWeight: '700', lineHeight: 20 },
   privacyDescription: { fontSize: 12, lineHeight: 18 },
   resetButton: { alignItems: 'center', alignSelf: 'center', flexDirection: 'row', gap: spacing.xs, minHeight: 40, paddingHorizontal: spacing.sm },
-  resetText: { color: brandColors.deepNavy, fontSize: 14, fontWeight: '700', lineHeight: 20 },
+  resetText: { color: tones.heading, fontSize: 14, fontWeight: '700', lineHeight: 20 },
   saveButton: { minHeight: 48 },
   missingState: { alignItems: 'center', flex: 1, gap: spacing.md, justifyContent: 'center' },
   missingTitle: { fontSize: 16, fontWeight: '700' },
   backAction: { padding: spacing.sm },
-  backActionText: { color: brandColors.coral, fontWeight: '700' },
+  backActionText: { color: tones.accent, fontWeight: '700' },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.76 },
-});
+}));

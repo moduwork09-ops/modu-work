@@ -5,7 +5,8 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Card, Screen } from '../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../src/constants';
+import { radius, spacing, useAppTheme } from '../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../src/features/together/togetherColors';
 import { DatePickerSheet, formatReadableDate, TimePickerSheet } from '../src/features/events/EventPickerSheets';
 import { formatGapDuration } from '../src/features/gaps/gapCalculator';
 import { consumePendingPlaceSelection, type PlaceSearchResult } from '../src/features/place-search';
@@ -48,6 +49,7 @@ type SelectedGap = {
 };
 
 function Header({ onBack }: { onBack: () => void }) {
+  const styles = useStyles();
   const theme = useAppTheme();
 
   return (
@@ -81,6 +83,8 @@ type SelectedGapCardProps = {
 };
 
 function SelectedGapCard({ selectedGap, selectedSlotIndex, onSelectSlot }: SelectedGapCardProps & { selectedGap: SelectedGap }) {
+  const styles = useStyles();
+  const tones = getTogetherColors(useAppTheme());
   const totalMinutes = selectedGap.slots.reduce((sum, slot) => sum + slot.durationMinutes, 0);
   const totalHoursLabel = `총 ${formatGapDuration(totalMinutes)}`;
   const slotCount = selectedGap.slots.length;
@@ -94,7 +98,7 @@ function SelectedGapCard({ selectedGap, selectedSlotIndex, onSelectSlot }: Selec
             {selectedGap.date} ({selectedGap.weekday})
           </AppText>
           <View style={styles.selectedIconPanel} accessibilityElementsHidden>
-            <MaterialCommunityIcons name="calendar-clock-outline" color={brandColors.coral} size={28} />
+            <MaterialCommunityIcons name="calendar-clock-outline" color={tones.accent} size={28} />
           </View>
         </View>
 
@@ -134,7 +138,7 @@ function SelectedGapCard({ selectedGap, selectedSlotIndex, onSelectSlot }: Selec
                   </View>
                   <View style={styles.slotSelectionIndicator}>
                     {selectedSlotIndex === index && (
-                      <MaterialCommunityIcons name="check-circle-outline" color={brandColors.coral} size={17} />
+                      <MaterialCommunityIcons name="check-circle-outline" color={tones.accent} size={17} />
                     )}
                   </View>
                 </Pressable>
@@ -180,7 +184,7 @@ function SelectedGapCard({ selectedGap, selectedSlotIndex, onSelectSlot }: Selec
                       </View>
                       <View style={styles.slotSelectionIndicator}>
                         {selectedSlotIndex === index && (
-                          <MaterialCommunityIcons name="check-circle-outline" color={brandColors.coral} size={17} />
+                          <MaterialCommunityIcons name="check-circle-outline" color={tones.accent} size={17} />
                         )}
                       </View>
                     </View>
@@ -207,6 +211,7 @@ type FormInputProps = React.ComponentProps<typeof TextInput> & {
 };
 
 function FormInput({ label, multiline, style, ...props }: FormInputProps) {
+  const styles = useStyles();
   const theme = useAppTheme();
 
   return (
@@ -229,6 +234,7 @@ function FormInput({ label, multiline, style, ...props }: FormInputProps) {
 }
 
 function SelectionField({ compact = false, label, onPress, value }: { compact?: boolean; label: string; onPress: () => void; value: string }) {
+  const styles = useStyles();
   const theme = useAppTheme();
   return (
     <View style={[styles.fieldGroup, compact && styles.compactField]}>
@@ -242,7 +248,9 @@ function SelectionField({ compact = false, label, onPress, value }: { compact?: 
 }
 
 function Participants({ members, userId }: { members: TogetherMember[]; userId: string }) {
+  const styles = useStyles();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
 
   return (
     <View style={styles.fieldGroup}>
@@ -252,7 +260,7 @@ function Participants({ members, userId }: { members: TogetherMember[]; userId: 
           const label = member.userId === userId ? '나' : member.displayName?.trim() || '이름 미설정';
           return (
           <View key={member.userId} style={styles.participantItem}>
-            <View style={[styles.avatar, { backgroundColor: index % 2 === 0 ? '#E7ECE3' : '#FCE0D8', borderColor: theme.border }]}>
+            <View style={[styles.avatar, { backgroundColor: tones.participantColors[index % tones.participantColors.length], borderColor: theme.border }]}>
               <AppText variant="caption" style={styles.avatarInitial}>{label === '이름 미설정' ? '?' : label.slice(0, 1)}</AppText>
             </View>
             <AppText numberOfLines={1} variant="caption" style={styles.participantLabel}>{label}</AppText>
@@ -272,7 +280,9 @@ type LocationInputProps = {
 };
 
 function LocationInput({ value, onChangeText, onSearch, selectedPlace }: LocationInputProps) {
+  const styles = useStyles();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
 
   return (
     <View style={styles.fieldGroup}>
@@ -293,7 +303,7 @@ function LocationInput({ value, onChangeText, onSearch, selectedPlace }: Locatio
           onPress={onSearch}
           style={({ pressed }) => [styles.locationButton, pressed && styles.pressed]}
         >
-          <MaterialCommunityIcons name="map-marker-outline" color={brandColors.coral} size={21} />
+          <MaterialCommunityIcons name="map-marker-outline" color={tones.accent} size={21} />
         </Pressable>
       </View>
     </View>
@@ -301,6 +311,7 @@ function LocationInput({ value, onChangeText, onSearch, selectedPlace }: Locatio
 }
 
 function ActionButtons({ disabled, isSubmitting, onSubmit }: { disabled: boolean; isSubmitting: boolean; onSubmit: () => void }) {
+  const styles = useStyles();
   const theme = useAppTheme();
 
   return (
@@ -375,6 +386,8 @@ export default function TogetherEventCreateScreen() {
 }
 
 function TogetherEventCreateForm({ params }: { params: CreateEventParams }) {
+  const styles = useStyles();
+  const tones = getTogetherColors(useAppTheme());
   const router = useRouter();
   const { session } = useAuth();
   const insets = useSafeAreaInsets();
@@ -670,7 +683,7 @@ function TogetherEventCreateForm({ params }: { params: CreateEventParams }) {
                         </View>
                         <MaterialCommunityIcons
                           name={selected ? 'check-circle' : 'checkbox-blank-circle-outline'}
-                          color={selected ? brandColors.coral : brandColors.deepNavy}
+                          color={selected ? tones.accent : tones.heading}
                           size={20}
                         />
                       </Pressable>
@@ -765,7 +778,7 @@ function TogetherEventCreateForm({ params }: { params: CreateEventParams }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles(tones => StyleSheet.create({
   screen: {
     paddingBottom: 0,
     paddingTop: spacing.xs,
@@ -819,7 +832,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   spaceRowSelected: {
-    backgroundColor: '#FFF1EA',
+    backgroundColor: tones.highlightSurface,
   },
   spaceText: {
     flex: 1,
@@ -831,8 +844,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   selectedGapCard: {
-    backgroundColor: '#FFF1EA',
-    borderColor: '#F5D8CC',
+    backgroundColor: tones.highlightSurface,
+    borderColor: tones.accentBorder,
     borderCurve: 'continuous',
     gap: spacing.xs,
     paddingHorizontal: spacing.md,
@@ -844,12 +857,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   selectedDate: {
-    color: brandColors.deepNavy,
+    color: tones.heading,
     fontSize: 14,
     lineHeight: 20,
   },
   selectedTime: {
-    color: brandColors.coral,
+    color: tones.accent,
     fontSize: 23,
     lineHeight: 30,
   },
@@ -861,7 +874,7 @@ const styles = StyleSheet.create({
   },
   selectedIconPanel: {
     alignItems: 'center',
-    backgroundColor: '#FFE4D8',
+    backgroundColor: tones.selectionSurface,
     borderRadius: radius.md,
     height: 48,
     justifyContent: 'center',
@@ -879,37 +892,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   selectedSlotRow: {
-    backgroundColor: '#FFF6F1',
+    backgroundColor: tones.pressedSurface,
   },
   slotNumber: {
     alignItems: 'center',
-    backgroundColor: brandColors.coral,
+    backgroundColor: tones.accent,
     borderRadius: 10,
     height: 20,
     justifyContent: 'center',
     width: 20,
   },
   slotNumberText: {
-    color: brandColors.white,
+    color: tones.onAccent,
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 15,
   },
   slotTime: {
-    color: brandColors.coral,
+    color: tones.accent,
     flex: 1,
     fontSize: 17,
     fontWeight: '700',
     lineHeight: 23,
   },
   slotDurationBadge: {
-    backgroundColor: '#FFE4D8',
+    backgroundColor: tones.selectionSurface,
     borderRadius: radius.xxl,
     paddingHorizontal: spacing.xs,
     paddingVertical: 2,
   },
   slotDurationText: {
-    color: brandColors.coral,
+    color: tones.accent,
     fontSize: 11,
     fontWeight: '700',
     lineHeight: 16,
@@ -921,13 +934,13 @@ const styles = StyleSheet.create({
     width: 18,
   },
   slotDivider: {
-    backgroundColor: '#F2D8CD',
+    backgroundColor: tones.divider,
     height: StyleSheet.hairlineWidth,
     marginVertical: spacing.xxs,
   },
   totalRow: {
     alignItems: 'center',
-    borderTopColor: '#F2D8CD',
+    borderTopColor: tones.divider,
     borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: spacing.sm,
@@ -936,7 +949,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
   },
   totalLabel: {
-    color: brandColors.deepNavy,
+    color: tones.heading,
     flexShrink: 1,
     fontSize: 13,
     fontWeight: '700',
@@ -944,7 +957,7 @@ const styles = StyleSheet.create({
   },
   totalBadge: {
     alignItems: 'center',
-    backgroundColor: brandColors.coral,
+    backgroundColor: tones.accent,
     borderRadius: radius.xxl,
     flexShrink: 0,
     justifyContent: 'center',
@@ -953,7 +966,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
   },
   totalBadgeText: {
-    color: brandColors.white,
+    color: tones.onAccent,
     flexShrink: 0,
     fontSize: 12,
     fontWeight: '700',
@@ -967,8 +980,8 @@ const styles = StyleSheet.create({
     paddingRight: spacing.xs,
   },
   horizontalSlotBlock: {
-    backgroundColor: '#FFF8F4',
-    borderColor: '#F2D8CD',
+    backgroundColor: tones.insetSurface,
+    borderColor: tones.divider,
     borderRadius: radius.md,
     borderWidth: 1,
     gap: spacing.xxs,
@@ -977,8 +990,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   selectedHorizontalSlotBlock: {
-    backgroundColor: '#FFF6F1',
-    borderColor: brandColors.coral,
+    backgroundColor: tones.pressedSurface,
+    borderColor: tones.accent,
   },
   horizontalSlotHeader: {
     alignItems: 'center',
@@ -991,7 +1004,7 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
   },
   horizontalSlotTime: {
-    color: brandColors.coral,
+    color: tones.accent,
     fontSize: 14,
     fontWeight: '700',
     lineHeight: 20,
@@ -1033,7 +1046,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   retryText: {
-    color: brandColors.coral,
+    color: tones.accent,
   },
   memoInput: {
     minHeight: 76,
@@ -1059,7 +1072,7 @@ const styles = StyleSheet.create({
     width: 40,
   },
   avatarInitial: {
-    color: brandColors.deepNavy,
+    color: tones.heading,
     fontWeight: '700',
   },
   participantLabel: {
@@ -1115,11 +1128,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   submitButton: {
-    backgroundColor: brandColors.coral,
-    borderColor: brandColors.coral,
+    backgroundColor: tones.accent,
+    borderColor: tones.accent,
   },
   submitButtonText: {
-    color: brandColors.white,
+    color: tones.onAccent,
     fontSize: 14,
   },
   disabled: {
@@ -1128,4 +1141,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.78,
   },
-});
+}));

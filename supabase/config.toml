@@ -1,0 +1,5 @@
+project_id = "modu-work"
+
+[functions.place-search]
+# Accept the project's signing algorithm; the handler verifies every user with Supabase Auth.
+verify_jwt = false

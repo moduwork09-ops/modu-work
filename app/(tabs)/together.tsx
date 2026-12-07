@@ -4,7 +4,8 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText, Card, PrimaryButton, Screen } from '../../src/components';
-import { brandColors, radius, spacing, useAppTheme } from '../../src/constants';
+import { radius, spacing, useAppTheme } from '../../src/constants';
+import { createTogetherStyles, getTogetherColors } from '../../src/features/together/togetherColors';
 import { useAuth } from '../../src/features/auth/AuthContext';
 import {
   createAppointmentRecommendations,
@@ -40,7 +41,6 @@ import { addLocalCalendarDays, formatLocalCalendarDate } from '../../src/feature
 import type { TogetherSpace } from '../../src/features/together/types';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
-const AVATAR_COLORS = ['#F8D6CA', '#DDE7EE', '#E3E9D9', '#F3E2C7', '#DED8EC'] as const;
 const MAX_VISIBLE_AVATARS = 5;
 
 function formatWeekDate(localDate: string) {
@@ -55,6 +55,7 @@ function getRoleLabel(role: string) {
 }
 
 function CompactHero() {
+  const styles = useStyles();
   return (
     <View style={styles.hero}>
       <Image
@@ -63,6 +64,7 @@ function CompactHero() {
         source={require('../../assets/together/together-hero.png')}
         style={styles.heroImage}
       />
+      <View pointerEvents="none" style={styles.heroShade} />
     </View>
   );
 }
@@ -72,6 +74,7 @@ function GroupSelector({ spaces, selectedSpaceId, onSelect }: {
   selectedSpaceId: string;
   onSelect: (spaceId: string) => void;
 }) {
+  const styles = useStyles();
   if (spaces.length <= 1) return null;
   return (
     <ScrollView horizontal contentContainerStyle={styles.groupSelector} showsHorizontalScrollIndicator={false}>
@@ -98,7 +101,9 @@ function PeopleRow({ members, space, onPress }: {
   space: TogetherSpace;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   const theme = useAppTheme();
+  const tones = getTogetherColors(theme);
   const visibleMembers = members.slice(0, MAX_VISIBLE_AVATARS);
   const overflowCount = Math.max(0, members.length - visibleMembers.length);
 
@@ -118,7 +123,7 @@ function PeopleRow({ members, space, onPress }: {
             key={member.userId}
             style={[
               styles.memberAvatar,
-              { backgroundColor: AVATAR_COLORS[index % AVATAR_COLORS.length], marginLeft: index === 0 ? 0 : -8, zIndex: visibleMembers.length - index },
+              { backgroundColor: tones.avatarColors[index % tones.avatarColors.length], marginLeft: index === 0 ? 0 : -8, zIndex: visibleMembers.length - index },
             ]}
           >
             <AppText variant="caption" style={styles.memberInitial}>{member.initial}</AppText>
@@ -136,18 +141,20 @@ function PeopleRow({ members, space, onPress }: {
 }
 
 function GroupActions({ onManage, onShareSettings, onShiftSchedule }: { onManage: () => void; onShareSettings: () => void; onShiftSchedule: () => void }) {
+  const styles = useStyles();
+  const tones = getTogetherColors(useAppTheme());
   return (
     <View style={styles.groupActions}>
       <Pressable accessibilityRole="button" onPress={onManage} style={({ pressed }) => [styles.groupAction, pressed && styles.pressed]}>
-        <MaterialCommunityIcons name="account-group-outline" color={brandColors.coral} size={17} />
+        <MaterialCommunityIcons name="account-group-outline" color={tones.accent} size={17} />
         <AppText variant="caption" style={styles.groupActionText}>함께 관리</AppText>
       </Pressable>
       <Pressable accessibilityRole="button" onPress={onShareSettings} style={({ pressed }) => [styles.groupAction, pressed && styles.pressed]}>
-        <MaterialCommunityIcons name="shield-account-outline" color={brandColors.coral} size={17} />
+        <MaterialCommunityIcons name="shield-account-outline" color={tones.accent} size={17} />
         <AppText variant="caption" style={styles.groupActionText}>공유 설정</AppText>
       </Pressable>
       <Pressable accessibilityRole="button" onPress={onShiftSchedule} style={({ pressed }) => [styles.groupAction, pressed && styles.pressed]}>
-        <MaterialCommunityIcons name="calendar-month-outline" color={brandColors.coral} size={17} />
+        <MaterialCommunityIcons name="calendar-month-outline" color={tones.accent} size={17} />
         <AppText variant="caption" style={styles.groupActionText}>근무표</AppText>
       </Pressable>
     </View>
@@ -155,6 +162,7 @@ function GroupActions({ onManage, onShareSettings, onShiftSchedule }: { onManage
 }
 
 function PendingCard({ message }: { message: string }) {
+  const styles = useStyles();
   return <Card style={styles.pendingCard}><AppText variant="caption" tone="secondary">{message}</AppText></Card>;
 }
 
@@ -174,6 +182,8 @@ function TodayAvailabilityCard({ onPress, onCreate, onRetry, state }: {
   onRetry: () => void;
   state: AvailabilityCardState;
 }) {
+  const styles = useStyles();
+  const tones = getTogetherColors(useAppTheme());
   if (state.kind === 'loading') return <PendingCard message="우리의 틈을 확인하는 중..." />;
   if (state.kind === 'error') {
     return (
@@ -194,7 +204,7 @@ function TodayAvailabilityCard({ onPress, onCreate, onRetry, state }: {
           onPress={() => onCreate(state.day.localDate, interval)}
           style={({ pressed }) => [styles.availabilityRow, pressed && styles.pressed]}>
           <AppText variant="button" style={{ flexShrink: 1 }}>{formatAvailabilityInterval(interval)}</AppText>
-          <View style={styles.availabilityAction}><AppText variant="caption" style={styles.createAppointmentText}>약속 만들기</AppText><MaterialCommunityIcons name="chevron-right" size={18} color={brandColors.coral} /></View>
+          <View style={styles.availabilityAction}><AppText variant="caption" style={styles.createAppointmentText}>약속 만들기</AppText><MaterialCommunityIcons name="chevron-right" size={18} color={tones.accent} /></View>
         </Pressable>
       )) : <Pressable accessibilityRole="button" onPress={onPress}><AppText variant="caption" tone="secondary">{getTogetherAvailabilityStatusMessage(state.day)}</AppText></Pressable>}
     </Card>
@@ -231,6 +241,7 @@ function AccordionHeader({ title, summary, count, expanded, onPress }: {
   expanded: boolean;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   const theme = useAppTheme();
   return (
     <Pressable
@@ -253,6 +264,7 @@ function AccordionHeader({ title, summary, count, expanded, onPress }: {
 }
 
 function RecommendationCard({ item, onCreate }: { item: AppointmentRecommendation; onCreate: () => void }) {
+  const styles = useStyles();
   return (
     <Card style={styles.recommendationCard}>
       <View style={styles.recommendationHeader}>
@@ -276,6 +288,7 @@ function Recommendations({ onCreate, onRetry, state }: {
   onRetry: () => void;
   state: RecommendationState;
 }) {
+  const styles = useStyles();
   if (state.kind === 'loading') return <PendingCard message="추천 약속을 찾는 중..." />;
   if (state.kind === 'error') {
     return (
@@ -302,6 +315,7 @@ function WeeklyCommonDays({ days, hasUnavailable, onPress }: {
   hasUnavailable: boolean;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   const theme = useAppTheme();
   const commonDays = getWeeklyCommonDaysOff(days);
   return (
@@ -329,6 +343,7 @@ function WeeklyCommonDays({ days, hasUnavailable, onPress }: {
 }
 
 export default function TogetherScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const theme = useAppTheme();
   const { session } = useAuth();
@@ -580,7 +595,7 @@ export default function TogetherScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createTogetherStyles((tones, theme) => StyleSheet.create({
   availabilityRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: 48 },
   availabilityAction: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   screen: { paddingBottom: 0, paddingTop: spacing.xs },
@@ -588,23 +603,24 @@ const styles = StyleSheet.create({
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 38 },
   headerTitle: { fontSize: 24, lineHeight: 31 },
   headerButton: { alignItems: 'center', borderRadius: radius.xxl, height: 36, justifyContent: 'center', width: 36 },
-  hero: { aspectRatio: 2.35, borderColor: '#F5D8CC', borderCurve: 'continuous', borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden', width: '100%' },
+  hero: { aspectRatio: 2.35, backgroundColor: theme.background, borderColor: tones.accentBorder, borderCurve: 'continuous', borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden', width: '100%' },
   heroImage: { height: '100%', width: '100%' },
+  heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: theme.background, opacity: theme.isDark ? 0.18 : 0 },
   groupSelector: { gap: spacing.xs, paddingVertical: spacing.xxs },
-  groupChip: { backgroundColor: '#F4F1EC', borderColor: '#E5E1D9', borderRadius: radius.xxl, borderWidth: 1, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  groupChipSelected: { backgroundColor: brandColors.deepNavy, borderColor: brandColors.deepNavy },
-  groupChipText: { color: brandColors.deepNavy, fontWeight: '700' },
-  groupChipTextSelected: { color: brandColors.white },
+  groupChip: { backgroundColor: tones.mutedSurface, borderColor: theme.border, borderRadius: radius.xxl, borderWidth: 1, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  groupChipSelected: { backgroundColor: theme.primary, borderColor: theme.primary },
+  groupChipText: { color: tones.heading, fontWeight: '700' },
+  groupChipTextSelected: { color: theme.onPrimary },
   peopleRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minHeight: 64, paddingHorizontal: spacing.xs },
   groupIdentity: { flex: 1, gap: 1 },
   groupName: { fontSize: 16, lineHeight: 22 },
   avatarStack: { alignItems: 'center', flexDirection: 'row', height: 40 },
-  memberAvatar: { alignItems: 'center', borderColor: brandColors.white, borderRadius: 20, borderWidth: 2, height: 40, justifyContent: 'center', width: 40 },
-  overflowAvatar: { backgroundColor: '#EEF1F3' },
-  memberInitial: { color: brandColors.deepNavy, fontWeight: '700' },
+  memberAvatar: { alignItems: 'center', borderColor: theme.surface, borderRadius: 20, borderWidth: 2, height: 40, justifyContent: 'center', width: 40 },
+  overflowAvatar: { backgroundColor: tones.neutralSurface },
+  memberInitial: { color: tones.heading, fontWeight: '700' },
   groupActions: { flexDirection: 'row', gap: spacing.xs },
-  groupAction: { alignItems: 'center', backgroundColor: '#FFF0E9', borderColor: '#F5D8CC', borderRadius: radius.md, borderWidth: 1, flex: 1, flexDirection: 'row', gap: spacing.xxs, justifyContent: 'center', minHeight: 38 },
-  groupActionText: { color: brandColors.coral, fontWeight: '700' },
+  groupAction: { alignItems: 'center', backgroundColor: tones.accentSurface, borderColor: tones.accentBorder, borderRadius: radius.md, borderWidth: 1, flex: 1, flexDirection: 'row', gap: spacing.xxs, justifyContent: 'center', minHeight: 38 },
+  groupActionText: { color: tones.accent, fontWeight: '700' },
   section: { gap: 6 },
   sectionSeparated: { marginTop: spacing.xxs },
   sectionTitle: { fontWeight: '700' },
@@ -612,7 +628,7 @@ const styles = StyleSheet.create({
   accordionCopy: { flex: 1, minWidth: 0 },
   accordionTrailing: { alignItems: 'center', flexDirection: 'row', gap: spacing.xxs },
   pendingCard: { alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  inlineRetry: { color: brandColors.coral, fontWeight: '700', paddingTop: spacing.xxs },
+  inlineRetry: { color: tones.accent, fontWeight: '700', paddingTop: spacing.xxs },
   weeklyContent: { gap: spacing.xxs },
   dayChipRow: { flexDirection: 'row', gap: spacing.xs },
   dayChip: { alignItems: 'center', borderCurve: 'continuous', borderRadius: radius.md, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 40, paddingHorizontal: spacing.xs },
@@ -622,10 +638,10 @@ const styles = StyleSheet.create({
   recommendationList: { gap: spacing.xs },
   recommendationCard: { gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   recommendationHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  recommendationTime: { color: brandColors.coral, fontSize: 14, fontWeight: '700' },
-  commonDayBadge: { backgroundColor: '#FFF0E9', borderRadius: radius.xxl, paddingHorizontal: spacing.xs, paddingVertical: 2 },
-  commonDayBadgeText: { color: brandColors.coral, fontWeight: '700' },
-  createAppointmentButton: { alignItems: 'center', alignSelf: 'flex-end', borderColor: brandColors.coral, borderRadius: radius.md, borderWidth: 1, minHeight: 34, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  createAppointmentText: { color: brandColors.coral, fontWeight: '700' },
+  recommendationTime: { color: tones.accent, fontSize: 14, fontWeight: '700' },
+  commonDayBadge: { backgroundColor: tones.accentSurface, borderRadius: radius.xxl, paddingHorizontal: spacing.xs, paddingVertical: 2 },
+  commonDayBadgeText: { color: tones.accent, fontWeight: '700' },
+  createAppointmentButton: { alignItems: 'center', alignSelf: 'flex-end', borderColor: tones.accent, borderRadius: radius.md, borderWidth: 1, minHeight: 34, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  createAppointmentText: { color: tones.accent, fontWeight: '700' },
   pressed: { opacity: 0.78 },
-});
+}));
